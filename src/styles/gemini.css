@@ -1324,6 +1324,42 @@ button {
   animation: sparkleSpin 1.3s linear infinite, hueSpin 1.8s linear infinite;
 }
 
+.sparkle-angry {
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.78));
+  animation: rageJitter 0.36s ease-in-out infinite;
+}
+
+.crashout-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  margin-left: 4px;
+}
+
+.crashout-row {
+  animation: rageEnter 0.35s ease-out;
+}
+
+@keyframes rageJitter {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-1.5px, 1px) rotate(-6deg); }
+  50% { transform: translate(1.5px, -1px) rotate(6deg); }
+  75% { transform: translate(-1px, -1px) rotate(-4deg); }
+}
+
+@keyframes rageEnter {
+  0% { transform: translateX(-4px); }
+  25% { transform: translateX(4px); }
+  50% { transform: translateX(-3px); }
+  75% { transform: translateX(2px); }
+  100% { transform: translateX(0); }
+}
+
 @keyframes sparkleSpin {
   0% { transform: rotate(0deg) scale(1); }
   50% { transform: rotate(180deg) scale(1.12); }

@@ -128,12 +128,16 @@ export const MessageList: React.FC<MessageListProps> = ({
         const showThinkingExpanded = Boolean(expandedThinking[msg.id]);
 
         return (
-          <div key={msg.id} className="model-message-row">
+          <div
+            key={msg.id}
+            className={`model-message-row ${msg.isCrashOut ? 'crashout-row' : ''}`}
+          >
             <div className="model-avatar-col">
               <GeminiSparkle
                 size={27}
                 spinning={isStreaming}
                 overdose={isOverdose}
+                angry={Boolean(msg.isCrashOut)}
                 idSuffix={msg.id}
               />
             </div>
@@ -153,9 +157,14 @@ export const MessageList: React.FC<MessageListProps> = ({
                     )}
                     <span>
                       {phase === 'thinking'
-                        ? 'Thinking (inhaling copium)...'
+                        ? msg.isCrashOut
+                          ? 'Losing patience...'
+                          : 'Thinking (inhaling copium)...'
                         : `Show thinking · ${msg.thinkingDurationLabel ?? '0.02s'}`}
                     </span>
+                    {msg.isCrashOut && (
+                      <span className="crashout-badge">CRASH-OUT</span>
+                    )}
                   </button>
 
                   {(showThinkingExpanded || phase === 'thinking') && (

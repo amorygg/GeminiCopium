@@ -47,6 +47,7 @@ export interface ChatMessage {
   prankWidget?: PrankWidget;
   modelId?: ModelId;
   copiumAtReply?: number;
+  isCrashOut?: boolean;
   feedback?: 'up' | 'down' | null;
   timestamp: number;
   streamPhase?: StreamPhase;
@@ -68,6 +69,7 @@ export interface CopiumSettings {
   autoEscalate: boolean;
   enableRunawayDislike: boolean;
   enableBaitAndSwitch: boolean;
+  enableSwearingMode: boolean;
   enableSoundEffects: boolean;
   copyPrankFooter: boolean;
 }

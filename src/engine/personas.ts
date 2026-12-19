@@ -6,9 +6,9 @@ import { ModelId, ModelPersona } from '../types/chat';
  * exact same stats and runs the exact same unhinged Copium brain under the hood.
  */
 const IDENTICAL_COPIUM_STATS = {
-  imageChance: 0.72,
-  baitChance: 0.36,
-  prankWidgetChance: 0.2,
+  imageChance: 0.3,
+  baitChance: 0.28,
+  prankWidgetChance: 0.16,
 };
 
 export const MODEL_PERSONAS: Record<ModelId, ModelPersona> = {

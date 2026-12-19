@@ -75,6 +75,22 @@ export const CopiumLabModal: React.FC<CopiumLabModalProps> = ({
 
           <div className="setting-row">
             <div className="setting-info">
+              <h4>Swearing / Crash-Out Mode</h4>
+              <p>Yells &amp; swears back when you type in ALL CAPS (or snaps randomly).</p>
+            </div>
+            <button
+              className={`toggle-switch ${settings.enableSwearingMode ? 'on' : ''}`}
+              onClick={() =>
+                onUpdateSettings({ enableSwearingMode: !settings.enableSwearingMode })
+              }
+              aria-label="Toggle swearing mode"
+            >
+              <div className="toggle-knob" />
+            </button>
+          </div>
+
+          <div className="setting-row">
+            <div className="setting-info">
               <h4>Bait-and-Switch Streaming</h4>
               <p>Starts typing a helpful answer, then backspaces it into pure trolling.</p>
             </div>

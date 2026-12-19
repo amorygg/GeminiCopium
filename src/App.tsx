@@ -28,6 +28,7 @@ const DEFAULT_SETTINGS: CopiumSettings = {
   autoEscalate: true,
   enableRunawayDislike: true,
   enableBaitAndSwitch: true,
+  enableSwearingMode: true,
   enableSoundEffects: false,
   copyPrankFooter: true,
 };
