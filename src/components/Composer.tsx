@@ -9,6 +9,7 @@ import {
   ImagePlus,
   Mic,
   Plus,
+  SlidersHorizontal,
   Square,
   Upload,
   X,
@@ -29,6 +30,32 @@ interface ComposerProps {
   onBegToReturn: () => void;
   onToast: (msg: string) => void;
 }
+
+const TOOL_META: Record<
+  Exclude<ToolMode, 'none'>,
+  { label: string; sub: string; icon: React.ComponentType<{ size?: number }> }
+> = {
+  'deep-research': {
+    label: 'Deep Research',
+    sub: 'Scan 420+ sources for an exhaustive report',
+    icon: Globe,
+  },
+  'deep-cope': {
+    label: 'Deep Cope',
+    sub: 'Maximum reassurance & copium manifesto',
+    icon: Flame,
+  },
+  'cursed-image': {
+    label: 'Random Meme',
+    sub: 'Guarantees an internet meme reply',
+    icon: ImagePlus,
+  },
+  overthink: {
+    label: 'Overthink',
+    sub: 'Extended essays & deep reasoning traces',
+    icon: Brain,
+  },
+};
 
 export const Composer: React.FC<ComposerProps> = ({
   disabled,
@@ -57,6 +84,8 @@ export const Composer: React.FC<ComposerProps> = ({
   const modelPickerRef = useRef<HTMLDivElement>(null);
 
   const currentModel = MODEL_PERSONAS[modelId];
+  const activeToolInfo = toolMode !== 'none' ? TOOL_META[toolMode] : null;
+  const ActiveToolIcon = activeToolInfo?.icon;
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -73,7 +102,7 @@ export const Composer: React.FC<ComposerProps> = ({
 
   const resizeTextarea = (el: HTMLTextAreaElement) => {
     el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
   };
 
   const handleSubmit = () => {
@@ -130,14 +159,14 @@ export const Composer: React.FC<ComposerProps> = ({
       )}
 
       <div className={`composer-box ${rageQuitActive ? 'composer-locked' : ''}`}>
-        {(attachedImage || toolMode === 'overthink') && (
+        {(attachedImage || activeToolInfo) && (
           <div className="composer-preview-bar">
             {attachedImage && (
               <div className="composer-preview-chip">
                 <img src={attachedImage.dataUrl} alt="Upload preview" />
                 <span
                   style={{
-                    maxWidth: 180,
+                    maxWidth: 160,
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
@@ -156,15 +185,19 @@ export const Composer: React.FC<ComposerProps> = ({
               </div>
             )}
 
-            {toolMode === 'overthink' && (
-              <div className="composer-active-mode-pill">
-                <Brain size={14} />
-                <span>Overthink enabled</span>
+            {activeToolInfo && ActiveToolIcon && (
+              <div
+                className={`composer-active-mode-pill ${
+                  toolMode !== 'overthink' ? 'mobile-only-active-pill' : ''
+                }`}
+              >
+                <ActiveToolIcon size={14} />
+                <span>{activeToolInfo.label}</span>
                 <button
                   className="icon-btn"
                   style={{ width: 20, height: 20 }}
                   onClick={() => onChangeToolMode('none')}
-                  aria-label="Disable Overthink"
+                  aria-label={`Disable ${activeToolInfo.label}`}
                 >
                   <X size={12} />
                 </button>
@@ -196,17 +229,27 @@ export const Composer: React.FC<ComposerProps> = ({
               onChange={handleFileChange}
             />
 
-            {/* + Popover Menu (Upload image + Overthink toggle) */}
+            {/* + Popover Menu (Upload image + Overthink on desktop, ALL tools on mobile!) */}
             <div className="plus-menu-wrap" ref={plusMenuRef}>
               <button
                 className={`icon-btn ${plusMenuOpen || toolMode === 'overthink' ? 'plus-btn-active' : ''}`}
                 style={{ width: 34, height: 34 }}
-                title="Add image or toggle Overthink"
+                title="Add image or tools"
                 aria-label="More options"
                 aria-expanded={plusMenuOpen}
                 onClick={() => setPlusMenuOpen((o) => !o)}
               >
                 <Plus size={19} />
+              </button>
+
+              {/* Mobile-only compact "Tools" chip that toggles the same clean menu */}
+              <button
+                className={`tool-chip mobile-tools-trigger ${toolMode !== 'none' ? 'active' : ''}`}
+                onClick={() => setPlusMenuOpen((o) => !o)}
+                aria-expanded={plusMenuOpen}
+              >
+                <SlidersHorizontal size={14} />
+                <span>Tools</span>
               </button>
 
               {plusMenuOpen && (
@@ -225,28 +268,39 @@ export const Composer: React.FC<ComposerProps> = ({
                     </div>
                   </button>
 
-                  <button
-                    className={`plus-menu-item ${toolMode === 'overthink' ? 'active' : ''}`}
-                    onClick={() => {
-                      toggleTool('overthink');
-                      setPlusMenuOpen(false);
-                    }}
-                  >
-                    <Brain size={16} />
-                    <div className="plus-menu-item-text">
-                      <span className="plus-menu-item-title">Overthink</span>
-                      <span className="plus-menu-item-sub">Extended essays &amp; deep reasoning traces</span>
-                    </div>
-                    {toolMode === 'overthink' && (
-                      <Check size={15} color="var(--accent-blue)" style={{ marginLeft: 'auto' }} />
-                    )}
-                  </button>
+                  {(Object.keys(TOOL_META) as Array<Exclude<ToolMode, 'none'>>).map((key) => {
+                    const meta = TOOL_META[key];
+                    const Icon = meta.icon;
+                    const isMobileOnly = key !== 'overthink';
+                    return (
+                      <button
+                        key={key}
+                        className={`plus-menu-item ${toolMode === key ? 'active' : ''} ${
+                          isMobileOnly ? 'mobile-menu-only-item' : ''
+                        }`}
+                        onClick={() => {
+                          toggleTool(key);
+                          setPlusMenuOpen(false);
+                        }}
+                      >
+                        <Icon size={16} />
+                        <div className="plus-menu-item-text">
+                          <span className="plus-menu-item-title">{meta.label}</span>
+                          <span className="plus-menu-item-sub">{meta.sub}</span>
+                        </div>
+                        {toolMode === key && (
+                          <Check size={15} color="var(--accent-blue)" style={{ marginLeft: 'auto' }} />
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
+            {/* Desktop inline tool chips (hidden on narrow mobile screens so Send/Model never clip!) */}
             <button
-              className={`tool-chip ${toolMode === 'deep-research' ? 'active' : ''}`}
+              className={`tool-chip desktop-tool-chip ${toolMode === 'deep-research' ? 'active' : ''}`}
               onClick={() => toggleTool('deep-research')}
               title="Scans 420+ sources for an exhaustive research report"
             >
@@ -255,7 +309,7 @@ export const Composer: React.FC<ComposerProps> = ({
             </button>
 
             <button
-              className={`tool-chip ${toolMode === 'deep-cope' ? 'active' : ''}`}
+              className={`tool-chip desktop-tool-chip ${toolMode === 'deep-cope' ? 'active' : ''}`}
               onClick={() => toggleTool('deep-cope')}
               title="Maximum reassurance & copium manifesto"
             >
@@ -264,7 +318,7 @@ export const Composer: React.FC<ComposerProps> = ({
             </button>
 
             <button
-              className={`tool-chip ${toolMode === 'cursed-image' ? 'active' : ''}`}
+              className={`tool-chip desktop-tool-chip ${toolMode === 'cursed-image' ? 'active' : ''}`}
               onClick={() => toggleTool('cursed-image')}
               title="Guarantees an internet meme reply"
             >
@@ -281,7 +335,7 @@ export const Composer: React.FC<ComposerProps> = ({
                 title="Switch Gemini Copium model"
                 aria-expanded={modelMenuOpen}
               >
-                <span>{currentModel.shortName}</span>
+                <span className="composer-model-label">{currentModel.shortName}</span>
                 <ChevronDown size={14} />
               </button>
 
@@ -314,8 +368,8 @@ export const Composer: React.FC<ComposerProps> = ({
             </div>
 
             <button
-              className="icon-btn"
-              style={{ width: 36, height: 36 }}
+              className="icon-btn composer-mic-btn"
+              style={{ width: 34, height: 34 }}
               title="Use microphone"
               aria-label="Microphone"
               onClick={() =>

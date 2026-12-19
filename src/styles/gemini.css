@@ -67,6 +67,7 @@ html,
 body,
 #root {
   height: 100%;
+  height: 100dvh;
   width: 100%;
   background: var(--bg-main);
   color: var(--text-primary);
@@ -74,6 +75,7 @@ body,
     sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 button {
@@ -104,9 +106,11 @@ button {
 .gemini-shell {
   display: flex;
   height: 100vh;
-  width: 100vw;
+  height: 100dvh;
+  width: 100%;
   background: var(--bg-main);
   position: relative;
+  overflow: hidden;
 }
 
 /* === SIDEBAR === */
@@ -342,13 +346,13 @@ button {
   min-width: 0;
   height: 100%;
   position: relative;
+  overflow-x: hidden;
 }
 
 /* === TOP BAR === */
 .gemini-topbar {
-  height: 64px;
-  min-height: 64px;
-  padding: 0 20px;
+  min-height: 60px;
+  padding: env(safe-area-inset-top, 0px) 20px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -997,11 +1001,12 @@ button {
 
 /* === COMPOSER === */
 .composer-outer {
-  padding: 0 20px 14px;
+  padding: 0 20px calc(12px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: linear-gradient(to top, var(--bg-main) 82%, transparent);
+  background: linear-gradient(to top, var(--bg-main) 86%, transparent);
+  flex-shrink: 0;
 }
 
 .composer-box {
@@ -1056,9 +1061,9 @@ button {
   resize: none;
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.5;
-  max-height: 160px;
+  max-height: 150px;
   min-height: 26px;
 }
 
@@ -1083,6 +1088,15 @@ button {
 
 .plus-menu-wrap {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.mobile-tools-trigger,
+.mobile-menu-only-item,
+.mobile-only-active-pill {
+  display: none;
 }
 
 .plus-btn-active {
@@ -1094,7 +1108,10 @@ button {
   position: absolute;
   bottom: 44px;
   left: 0;
-  width: 268px;
+  width: 280px;
+  max-width: calc(100vw - 28px);
+  max-height: 60dvh;
+  overflow-y: auto;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
@@ -1964,17 +1981,110 @@ button {
   }
 }
 
+@media (max-width: 720px) {
+  .desktop-tool-chip {
+    display: none;
+  }
+
+  .mobile-tools-trigger {
+    display: inline-flex;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+
+  .mobile-menu-only-item {
+    display: flex;
+  }
+
+  .mobile-only-active-pill {
+    display: inline-flex;
+  }
+
+  .gemini-topbar {
+    padding: env(safe-area-inset-top, 0px) 12px 0;
+    min-height: 54px;
+  }
+
+  .chat-scroll-container {
+    padding: 8px 12px 18px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .composer-outer {
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .composer-box {
+    border-radius: 24px;
+    padding: 10px 10px 8px 14px;
+    gap: 6px;
+  }
+
+  .composer-controls-row {
+    gap: 4px;
+  }
+
+  .composer-tools-right {
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .composer-model-pill {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12.5px;
+  }
+
+  .composer-model-label {
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .send-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .composer-disclaimer {
+    margin-top: 6px;
+    font-size: 10.5px;
+    line-height: 1.35;
+    padding: 0 6px;
+  }
+
+  .model-message-row {
+    gap: 10px;
+  }
+
+  .model-avatar-col {
+    width: 24px;
+    min-width: 24px;
+  }
+
+  .message-actions-row {
+    flex-wrap: wrap;
+  }
+}
+
 @media (max-width: 520px) {
   .suggestion-grid {
     grid-template-columns: 1fr;
   }
   .suggestion-card {
-    min-height: 82px;
+    min-height: 74px;
     flex-direction: row;
     align-items: center;
     gap: 12px;
+    padding: 14px;
   }
   .user-bubble {
     max-width: 92%;
+  }
+  .composer-mic-btn {
+    width: 30px !important;
+    height: 30px !important;
   }
 }
