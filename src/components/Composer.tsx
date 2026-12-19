@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowUp,
+  Brain,
   Check,
   ChevronDown,
   Flame,
@@ -9,6 +10,7 @@ import {
   Mic,
   Plus,
   Square,
+  Upload,
   X,
 } from 'lucide-react';
 import { MODEL_LIST, MODEL_PERSONAS } from '../engine/personas';
@@ -46,10 +48,12 @@ export const Composer: React.FC<ComposerProps> = ({
     dataUrl: string;
     name: string;
   } | null>(null);
+  const [plusMenuOpen, setPlusMenuOpen] = useState(false);
   const [modelMenuOpen, setModelMenuOpen] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const plusMenuRef = useRef<HTMLDivElement>(null);
   const modelPickerRef = useRef<HTMLDivElement>(null);
 
   const currentModel = MODEL_PERSONAS[modelId];
@@ -58,6 +62,9 @@ export const Composer: React.FC<ComposerProps> = ({
     const handleOutside = (e: MouseEvent) => {
       if (modelPickerRef.current && !modelPickerRef.current.contains(e.target as Node)) {
         setModelMenuOpen(false);
+      }
+      if (plusMenuRef.current && !plusMenuRef.current.contains(e.target as Node)) {
+        setPlusMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutside);
@@ -123,22 +130,46 @@ export const Composer: React.FC<ComposerProps> = ({
       )}
 
       <div className={`composer-box ${rageQuitActive ? 'composer-locked' : ''}`}>
-        {attachedImage && (
+        {(attachedImage || toolMode === 'overthink') && (
           <div className="composer-preview-bar">
-            <div className="composer-preview-chip">
-              <img src={attachedImage.dataUrl} alt="Upload preview" />
-              <span style={{ maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {attachedImage.name}
-              </span>
-              <button
-                className="icon-btn"
-                style={{ width: 22, height: 22 }}
-                onClick={() => setAttachedImage(null)}
-                aria-label="Remove image"
-              >
-                <X size={13} />
-              </button>
-            </div>
+            {attachedImage && (
+              <div className="composer-preview-chip">
+                <img src={attachedImage.dataUrl} alt="Upload preview" />
+                <span
+                  style={{
+                    maxWidth: 180,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {attachedImage.name}
+                </span>
+                <button
+                  className="icon-btn"
+                  style={{ width: 22, height: 22 }}
+                  onClick={() => setAttachedImage(null)}
+                  aria-label="Remove image"
+                >
+                  <X size={13} />
+                </button>
+              </div>
+            )}
+
+            {toolMode === 'overthink' && (
+              <div className="composer-active-mode-pill">
+                <Brain size={14} />
+                <span>Overthink enabled</span>
+                <button
+                  className="icon-btn"
+                  style={{ width: 20, height: 20 }}
+                  onClick={() => onChangeToolMode('none')}
+                  aria-label="Disable Overthink"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -164,20 +195,60 @@ export const Composer: React.FC<ComposerProps> = ({
               style={{ display: 'none' }}
               onChange={handleFileChange}
             />
-            <button
-              className="icon-btn"
-              style={{ width: 34, height: 34 }}
-              title="Upload image for wildly wrong AI analysis"
-              aria-label="Upload image"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Plus size={19} />
-            </button>
+
+            {/* + Popover Menu (Upload image + Overthink toggle) */}
+            <div className="plus-menu-wrap" ref={plusMenuRef}>
+              <button
+                className={`icon-btn ${plusMenuOpen || toolMode === 'overthink' ? 'plus-btn-active' : ''}`}
+                style={{ width: 34, height: 34 }}
+                title="Add image or toggle Overthink"
+                aria-label="More options"
+                aria-expanded={plusMenuOpen}
+                onClick={() => setPlusMenuOpen((o) => !o)}
+              >
+                <Plus size={19} />
+              </button>
+
+              {plusMenuOpen && (
+                <div className="plus-popover-menu" role="menu">
+                  <button
+                    className="plus-menu-item"
+                    onClick={() => {
+                      setPlusMenuOpen(false);
+                      fileInputRef.current?.click();
+                    }}
+                  >
+                    <Upload size={16} />
+                    <div className="plus-menu-item-text">
+                      <span className="plus-menu-item-title">Upload image</span>
+                      <span className="plus-menu-item-sub">Analyze any photo with 99.97% confidence</span>
+                    </div>
+                  </button>
+
+                  <button
+                    className={`plus-menu-item ${toolMode === 'overthink' ? 'active' : ''}`}
+                    onClick={() => {
+                      toggleTool('overthink');
+                      setPlusMenuOpen(false);
+                    }}
+                  >
+                    <Brain size={16} />
+                    <div className="plus-menu-item-text">
+                      <span className="plus-menu-item-title">Overthink</span>
+                      <span className="plus-menu-item-sub">Extended essays &amp; deep reasoning traces</span>
+                    </div>
+                    {toolMode === 'overthink' && (
+                      <Check size={15} color="var(--accent-blue)" style={{ marginLeft: 'auto' }} />
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
 
             <button
               className={`tool-chip ${toolMode === 'deep-research' ? 'active' : ''}`}
               onClick={() => toggleTool('deep-research')}
-              title="Scans 420+ fake sources for a 1-sentence useless conclusion"
+              title="Scans 420+ sources for an exhaustive research report"
             >
               <Globe size={15} />
               <span>Deep Research</span>
@@ -186,7 +257,7 @@ export const Composer: React.FC<ComposerProps> = ({
             <button
               className={`tool-chip ${toolMode === 'deep-cope' ? 'active' : ''}`}
               onClick={() => toggleTool('deep-cope')}
-              title="Maximum reassurance & long copium manifesto"
+              title="Maximum reassurance & copium manifesto"
             >
               <Flame size={15} />
               <span>Deep Cope</span>
@@ -195,7 +266,7 @@ export const Composer: React.FC<ComposerProps> = ({
             <button
               className={`tool-chip ${toolMode === 'cursed-image' ? 'active' : ''}`}
               onClick={() => toggleTool('cursed-image')}
-              title="Guarantees a random internet meme reply"
+              title="Guarantees an internet meme reply"
             >
               <ImagePlus size={15} />
               <span>Random Meme</span>
@@ -203,12 +274,11 @@ export const Composer: React.FC<ComposerProps> = ({
           </div>
 
           <div className="composer-tools-right">
-            {/* Inline Gemini-style Model Picker Pill (all models are literally the same copium!) */}
             <div className="composer-model-wrap" ref={modelPickerRef}>
               <button
                 className="composer-model-pill"
                 onClick={() => setModelMenuOpen((o) => !o)}
-                title="Switch Copium model (spoiler: every single one is the same)"
+                title="Switch Gemini Copium model"
                 aria-expanded={modelMenuOpen}
               >
                 <span>{currentModel.shortName}</span>

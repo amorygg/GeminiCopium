@@ -47,11 +47,11 @@ const PLANS: PlanTier[] = [
     perks: [
       'Everything in Free (literally identical backend)',
       'Priority spaghetti JPEGs instead of working code',
-      'Fake Bikini Bottom Satellite IP traces',
+      'Bikini Bottom Satellite IP traces',
       'Deep Research across 420+ Uncle Facebook posts',
       'A shiny PRO badge nobody asked for',
     ],
-    cta: 'Pay $420 in Fake Money',
+    cta: 'Upgrade to Pro',
   },
   {
     id: 'ultra',
@@ -67,7 +67,7 @@ const PLANS: PlanTier[] = [
       'Wrong Name Memory Leak™ enterprise support',
       'Zero refunds (we spent it on iced coffee)',
     ],
-    cta: 'Go Ultra Max ($9,999 Fake)',
+    cta: 'Upgrade to Ultra Max',
     featured: true,
   },
 ];
@@ -110,7 +110,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
         <div className="upgrade-sub-row">
           <p style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>
-            Choose a ridiculously overpriced parody plan. No credit card needed — paid strictly in imaginary Monopoly money.
+            Unlock frontier delusion, priority chaos, and instant 100% Copium Overdose.
           </p>
           <div className="billing-toggle">
             <button
@@ -132,10 +132,10 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           <div className="fake-checkout-box">
             <CreditCard size={34} color="#ef4444" />
             <h3>
-              Charging {processingPlan === 'ultra' ? '$9,999.00' : '$420.00'} in Monopoly Money...
+              Processing {processingPlan === 'ultra' ? (annual ? '$129,999.00' : '$9,999.00') : (annual ? '$5,420.00' : '$420.00')}...
             </h3>
             <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-              Contacting Bank of Delusion · Bypassing reality check · Deploying identical backend...
+              Authorizing transaction · Provisioning tier · Deploying identical backend...
             </p>
           </div>
         ) : (

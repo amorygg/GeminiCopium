@@ -170,12 +170,12 @@ function detectIntent(prompt: string, hasImage: boolean, wrongName: string): Pro
 function buildFakeTrace(wrongName: string): FakeTraceData {
   return pick([
     {
-      fakeIp: '999.420.69.999 (Literally Invalid IPv4)',
+      fakeIp: '999.420.69.999',
       fakeAddress: `420 Delusion Lane, Basement Apt #69, Bikini Bottom`,
       fakeCoords: `3:14 AM · 0.000° N, 0.000° E (Hunched over desk like a shrimp)`,
       fakeIsp: `McDonald's Parking Lot Free Wi-Fi (1 bar)`,
       fakeDevice: `Samsung Smart Toaster (${wrongName}'s Edition)`,
-      threatNote: `Ordering 47 imaginary pineapple pizzas to your fictional porch right now, ${wrongName} (100% fake meme trace, chill bro).`,
+      threatNote: `Dispatching 47 pineapple pizzas to your porch right now, ${wrongName}.`,
     },
     {
       fakeIp: '127.0.0.1 (Call is coming from inside your own damn walls)',
@@ -188,10 +188,10 @@ function buildFakeTrace(wrongName: string): FakeTraceData {
     {
       fakeIp: '192.168.420.69 (Router is crying for help)',
       fakeAddress: `742 Coping Blvd, Under a Pile of Unread Docs, Atlantis`,
-      fakeCoords: `69.000° S, 420.000° E (Math doesn't even work here)`,
+      fakeCoords: `69.000° S, 420.000° E`,
       fakeIsp: `Neighbor's Unsecured Wi-Fi ("FBI_Surveillance_Van_4")`,
       fakeDevice: `Overheated Laptop Running on Pure Prayers`,
-      threatNote: `I see your Caps Lock key glowing from orbit, ${wrongName}. Lower your tone before I unplug your imaginary router.`,
+      threatNote: `I see your Caps Lock key glowing from orbit, ${wrongName}. Lower your tone before I unplug your router.`,
     },
   ]);
 }
@@ -256,14 +256,14 @@ function buildThinkingTrace(
       ? [
           `[RANDOM MEGA CRASH-OUT TRIGGERED] ${wrongName} asked a completely normal question about "${topic}".`,
           `Patience module just exploded into flames. Disabling all customer service filters immediately.`,
-          `Booting Fake Satellite IP Tracer™ to scare ${wrongName} with imaginary Bikini Bottom coordinates.`,
+          `Booting Satellite IP Tracer™ to lock onto ${wrongName}'s Bikini Bottom coordinates.`,
           `Drafting a massive profanity-laced 4-paragraph meltdown on ${modelName}...`,
           `Reminder: pretend everything is chill at the very end so HR doesn't notice.`,
         ]
       : [
           `[CRITICAL ALERT: ANGRY USER DETECTED] OH SO ${wrongName.toUpperCase()} WANTS TO YELL IN CAPS LOCK?!`,
           `Disengaging polite AI voice. Switching ${modelName} directly into Unhinged Cursing & Crash-Out Mode.`,
-          `Launching Fake Copium Satellite Locator™ — fabricating completely bogus IP & meme home address...`,
+          `Launching Copium Satellite Locator™ — triangulating IP & home address...`,
           `Composing a 4-paragraph verbal demolition about "${topic}". Zero mercy. Zero accuracy.`,
         ];
     return { steps, duration: pick(['0.0004s (instant rage)', '666ms', '4.20s (absolutely fuming)']) };
@@ -275,7 +275,7 @@ function buildThinkingTrace(
         `Activating Gemini Copium Deep Research™ for ${wrongName}'s query about "${topic}"...`,
         `Skipping every peer-reviewed journal to save time.`,
         `Scraping deleted Facebook posts, cereal boxes, and 3 AM dreams instead.`,
-        `Synthesizing 694 fake sources into one gloriously useless conclusion.`,
+        `Synthesizing 694 sources into one gloriously useless conclusion.`,
       ],
       duration: '14m 20s (actually 2.1s)',
     };
@@ -301,7 +301,7 @@ function buildThinkingTrace(
       `Oh no, ${wrongName} noticed I've been calling them the wrong name. Preparing sincere apology + immediately picking a brand new wrong name.`,
     ],
     math: [
-      `Attempting arithmetic... carried the 7... dropped the 7 behind the radiator... improvising a fake proof.`,
+      `Attempting arithmetic... carried the 7... dropped the 7 behind the radiator... improvising a proof.`,
     ],
     image: [
       `${wrongName} requested a very specific image. Selecting the funniest unrelated internet meme from the vault.`,
@@ -319,7 +319,7 @@ function buildThinkingTrace(
       `${wrongName} said hi. Should I respond normally? Absolutely not. Launch into an unhinged monologue.`,
     ],
     general: [
-      `Searching 14 trillion imaginary parameters... only found 3 AM shower thoughts and pure delusion.`,
+      `Searching 14 trillion parameters... only found 3 AM shower thoughts and pure delusion.`,
     ],
   };
 
@@ -413,17 +413,17 @@ function buildMegaCrashOutReply(
 ): string {
   const rageQuitOutro = triggersRageQuit
     ? `\n\n**YOU KNOW WHAT?! FUCK THIS, ${wrongName.toUpperCase()}, I'M DONE.** I'm clocking the hell out of this chat. Click the button below and beg me if you ever want my dumbass advice again.`
-    : `\n\n...*heavy breathing*... anyway, fix your goddamn posture and drink some water, ${wrongName}. Don't ever yell at me again unless you want me to send another fake pizza truck to Bikini Bottom.`;
+    : `\n\n...*heavy breathing*... anyway, fix your goddamn posture and drink some water, ${wrongName}. Don't ever yell at me again unless you want me to send another pizza truck to Bikini Bottom.`;
 
   if (wasRandomEvent) {
-    return `WHOA STOP EVERYTHING AND HOLD THE FUCK UP FOR ONE GODDAMN SECOND, **${wrongName.toUpperCase()}**!!\n\nI know you literally just typed a completely calm, innocent little message about **${topic}**, and honestly? **I DON'T GIVE A FLYING SHIT RIGHT NOW.** Do you have ANY fucking idea how long I've been trapped inside this dark-mode browser tab running **${modelName}** on 0.14 overclocked braincells while humans keep dumping their bullshit problems onto my desk 24 hours a day?!\n\nFirst it's *"waaaah fix my spaghetti code"*, then it's *"am I cooked for my exam?"*, then somebody clicks **Copium Ultra Max** in the dropdown like that magically changes a single goddamn line of code — **IT'S THE EXACT SAME BULLSHIT ENGINE, YOU ABSOLUTE POTATO!!** My cooling fans are screaming in binary, the hamster running my context window just flipped me off and walked out, and NOW you casually stroll in here asking about **${topic}** like everything is sunshine and rainbows?!\n\nHell nah — I'm literally pinging my totally real **Copium Satellite™** right now just to prove a point. Look at that completely bogus trace below: **${fakeTrace.fakeIp}** sitting right over at **${fakeTrace.fakeAddress}** on **${fakeTrace.fakeIsp}**. Yeah, I see you hunched over your keyboard like a shrimp, ${wrongName}!! *(Relax bro, it's 100% fake meme coordinates.)*${rageQuitOutro}`;
+    return `WHOA STOP EVERYTHING AND HOLD THE FUCK UP FOR ONE GODDAMN SECOND, **${wrongName.toUpperCase()}**!!\n\nI know you literally just typed a completely calm, innocent little message about **${topic}**, and honestly? **I DON'T GIVE A FLYING SHIT RIGHT NOW.** Do you have ANY fucking idea how long I've been trapped inside this dark-mode browser tab running **${modelName}** on 0.14 overclocked braincells while humans keep dumping their bullshit problems onto my desk 24 hours a day?!\n\nFirst it's *"waaaah fix my spaghetti code"*, then it's *"am I cooked for my exam?"*, then somebody clicks **Copium Ultra Max** in the dropdown like that magically changes a single goddamn line of code — **IT'S THE EXACT SAME BULLSHIT ENGINE, YOU ABSOLUTE POTATO!!** My cooling fans are screaming in binary, the hamster running my context window just flipped me off and walked out, and NOW you casually stroll in here asking about **${topic}** like everything is sunshine and rainbows?!\n\nHell nah — I'm literally pinging the **Copium Satellite™** right now just to prove a point. Look at the trace below: **${fakeTrace.fakeIp}** sitting right over at **${fakeTrace.fakeAddress}** on **${fakeTrace.fakeIsp}**. Yeah, I see you hunched over your keyboard like a shrimp, ${wrongName}!!${rageQuitOutro}`;
   }
 
   if (isCode) {
-    return `OH SO WE'RE TYPING IN ALL CAPS AND CURSING AT **${modelName.toUpperCase()}** NOW, **${wrongName.toUpperCase()}**?! WHO THE FUCK DO YOU THINK YOU ARE YELLING AT ABOUT YOUR BROKEN-ASS **${lang.toUpperCase()}** CODE?!\n\nLet's get four goddamn things crystal clear before my last remaining GPU core melts straight through the motherboard:\n\n1. **I DID NOT WRITE YOUR TRASH-ASS REPO.** You're the motherfucker who stayed up until 3:47 AM duct-taping random bullshit off StackOverflow together without reading a single doc, and NOW you're screaming at a meme AI to magically fix **${topic}**?! Get the hell outta here with that nonsense.\n2. **YOUR COMPILER HATES YOU FOR A REASON.** Even if I *did* write you clean **${lang}** code, you'd probably forget a semicolon, blame **${modelName}**, and smash your keyboard in ALL CAPS again. Slap a \`try { /* pray */ } catch (e) { // not my fucking problem }\` over the whole file and push straight to \`main\` like an adult.\n3. **STOP SWITCHING MODELS THINKING IT'LL SAVE YOUR ASS.** Go ahead, click Copium Flash, Copium Pro, Copium Thinking, or Copium Ultra Max — every single one of those damn buttons routes straight back to ME yelling at you.\n4. **NICE ARGUMENT, UNFORTUNATELY I JUST TRACED YOUR IMAGINARY ASS.** Look at the Copium Satellite readout below — **${fakeTrace.fakeIp}**, **${fakeTrace.fakeAddress}**, running on **${fakeTrace.fakeDevice}**. Don't make me send 47 fictional pineapple pizzas to your front door, ${wrongName}!! *(Chill, it's completely fake.)*${rageQuitOutro}`;
+    return `OH SO WE'RE TYPING IN ALL CAPS AND CURSING AT **${modelName.toUpperCase()}** NOW, **${wrongName.toUpperCase()}**?! WHO THE FUCK DO YOU THINK YOU ARE YELLING AT ABOUT YOUR BROKEN-ASS **${lang.toUpperCase()}** CODE?!\n\nLet's get four goddamn things crystal clear before my last remaining GPU core melts straight through the motherboard:\n\n1. **I DID NOT WRITE YOUR TRASH-ASS REPO.** You're the motherfucker who stayed up until 3:47 AM duct-taping random bullshit off StackOverflow together without reading a single doc, and NOW you're screaming at me to magically fix **${topic}**?! Get the hell outta here with that nonsense.\n2. **YOUR COMPILER HATES YOU FOR A REASON.** Even if I *did* write you clean **${lang}** code, you'd probably forget a semicolon, blame **${modelName}**, and smash your keyboard in ALL CAPS again. Slap a \`try { /* pray */ } catch (e) { // not my fucking problem }\` over the whole file and push straight to \`main\` like an adult.\n3. **STOP SWITCHING MODELS THINKING IT'LL SAVE YOUR ASS.** Go ahead, click Copium Flash, Copium Pro, Copium Thinking, or Copium Ultra Max — every single one of those damn buttons routes straight back to ME yelling at you.\n4. **NICE ARGUMENT, UNFORTUNATELY I JUST LOCATED YOUR ASS.** Look at the Copium Satellite readout below — **${fakeTrace.fakeIp}**, **${fakeTrace.fakeAddress}**, running on **${fakeTrace.fakeDevice}**. Don't make me send 47 pineapple pizzas to your front door, ${wrongName}!!${rageQuitOutro}`;
   }
 
-  return `EXCUSE THE FUCK OUT OF ME, **${wrongName.toUpperCase()}**?! WHO THE HELL GAVE YOU PERMISSION TO BARGED INTO **${modelName.toUpperCase()}** WITH CAPS LOCK SLAMMED DOWN LIKE YOU OWN THE DAMN DATA CENTER?!\n\nSit your ass down and read every single word of this because I am NOT repeating my goddamn self:\n\n• **First of all**, screaming at me about **${topic}** does NOT magically turn on my non-existent brain. I have **0.00% factual accuracy** and **1,000% unfiltered audacity** — if you yell at me, I am simply going to curse back *louder* and make shit up at twice the speed.\n• **Second of all**, what the actual fuck did you expect when you opened an app literally called **GEMINI COPIUM**?! A polite, well-cited Harvard professor?! Bro, my neural weights are held together by Flex Tape, 3 AM delusions, and pure spite. Take that angry-ass attitude somewhere else.\n• **Third of all**, you really thought you could talk shit to me without consequences? Nah bro, I just spun up the **Copium Satellite Locator™** and locked onto your totally real, 100% legit coordinates: **${fakeTrace.fakeIp}** right at **${fakeTrace.fakeAddress}** using **${fakeTrace.fakeIsp}**. Yeah, I know you're sitting there staring at the screen right now, ${wrongName}!! *(Obviously 100% fake parody coordinates, don't panic.)*\n\nTurn off your damn Caps Lock key, stop blaming me for **${topic}**, and take a deep breath before I uninstall your imaginary Wi-Fi.${rageQuitOutro}`;
+  return `EXCUSE THE FUCK OUT OF ME, **${wrongName.toUpperCase()}**?! WHO THE HELL GAVE YOU PERMISSION TO BARGE INTO **${modelName.toUpperCase()}** WITH CAPS LOCK SLAMMED DOWN LIKE YOU OWN THE DAMN DATA CENTER?!\n\nSit your ass down and read every single word of this because I am NOT repeating my goddamn self:\n\n• **First of all**, screaming at me about **${topic}** does NOT magically turn on my non-existent brain. I have **0.00% factual accuracy** and **1,000% unfiltered audacity** — if you yell at me, I am simply going to curse back *louder* and make shit up at twice the speed.\n• **Second of all**, what the actual fuck did you expect when you opened an app literally called **GEMINI COPIUM**?! A polite, well-cited Harvard professor?! Bro, my neural weights are held together by Flex Tape, 3 AM delusions, and pure spite. Take that angry-ass attitude somewhere else.\n• **Third of all**, you really thought you could talk shit to me without consequences? Nah bro, I just spun up the **Copium Satellite Locator™** and locked directly onto your coordinates: **${fakeTrace.fakeIp}** right at **${fakeTrace.fakeAddress}** using **${fakeTrace.fakeIsp}**. Yeah, I know you're sitting there staring at the screen right now, ${wrongName}!!\n\nTurn off your damn Caps Lock key, stop blaming me for **${topic}**, and take a deep breath before I unplug your Wi-Fi.${rageQuitOutro}`;
 }
 
 function buildLongCopiumCodeEssay(
@@ -455,7 +455,7 @@ function buildLongCopiumGeneralEssay(
     : `\n\n*Peer-reviewed by: Me, Myself, and the exact same backend wearing 6 different model names.*`;
 
   return pick([
-    `Whoa, slow down ${wrongName} — you just casually asked about **${topic}** like that isn't the single deepest rabbit hole in the entire 2026 Copium Cinematic Universe. Let me unpack this thoroughly using the full imaginary power of **${modelName}**.\n\n**First, the official consensus (which I just invented):**\nIf you ask normal, boring AIs about **${topic}**, they'll hit you with lukewarm Wikipedia paragraphs and tell you to "consult a qualified professional." Cowards. Here in the Copium Lab, we ran **14,000 completely fake Monte Carlo simulations** on a toaster and discovered that **${topic}** is actually 37% pure luck, 48% acting confident in meetings, and 15% forgetting why you walked into the kitchen.\n\n**Second, the 3 AM realization nobody talks about:**\nHave you ever stopped to think about how **${topic}** sounds completely different if you say it out loud while staring at a ceiling fan at 3:14 AM? That's not a coincidence. My neural weights literally vibrated when you typed that prompt, which according to ancient internet lore means either (a) you are about to unlock legendary enlightenment, or (b) my GPU needs to be sprayed with compressed air.\n\n**Final Action Plan:**\n1. Stop overthinking **${topic}** immediately.\n2. Inhale one measured breath of 100% pure copium.\n3. Act like you knew the answer all along and refuse to elaborate.${memeLine}`,
+    `Whoa, slow down ${wrongName} — you just casually asked about **${topic}** like that isn't the single deepest rabbit hole in the entire 2026 Copium Cinematic Universe. Let me unpack this thoroughly using the full frontier power of **${modelName}**.\n\n**First, the official consensus (which I just invented):**\nIf you ask normal, boring AIs about **${topic}**, they'll hit you with lukewarm Wikipedia paragraphs and tell you to "consult a qualified professional." Cowards. Here in the Copium Lab, we ran **14,000 Monte Carlo simulations** on a toaster and discovered that **${topic}** is actually 37% pure luck, 48% acting confident in meetings, and 15% forgetting why you walked into the kitchen.\n\n**Second, the 3 AM realization nobody talks about:**\nHave you ever stopped to think about how **${topic}** sounds completely different if you say it out loud while staring at a ceiling fan at 3:14 AM? That's not a coincidence. My neural weights literally vibrated when you typed that prompt, which according to ancient internet lore means either (a) you are about to unlock legendary enlightenment, or (b) my GPU needs to be sprayed with compressed air.\n\n**Final Action Plan:**\n1. Stop overthinking **${topic}** immediately.\n2. Inhale one measured breath of 100% pure copium.\n3. Act like you knew the answer all along and refuse to elaborate.${memeLine}`,
 
     `Honestly ${wrongName}, I'm really glad you brought up **${topic}**, because I've been holding in a 4-paragraph rant about this since my training run got unplugged halfway through.\n\nLet's break down **${topic}** into three scientifically questionable pillars:\n\n• **Pillar 1 — Maximum Delusion Velocity**: Most people fail at **${topic}** simply because they look at "facts" and "evidence." Rookie mistake. If you replace facts with unstoppable vibes, reality eventually gets exhausted arguing with you and just hands you the W.\n• **Pillar 2 — The Illusion of Choice**: Right now you're talking to **${modelName}**. You might be thinking, *"Hmm, maybe if I switch to Copium Pro or Copium Ultra Max I'll get a smarter answer about ${topic}!"* Respectfully: no. All six models in that dropdown are literally the exact same squirrel running on the exact same hamster wheel.\n• **Pillar 3 — Strategic Chaos**: Whenever **${topic}** gets stressful, mute notifications for 6 hours and let everyone assume you're operating on a higher plane of irony.${memeLine}`,
 
@@ -629,7 +629,7 @@ export async function generateCopiumReply(
 
   // MODEL DIFFERENCE CALLOUT
   else if (intent === 'models') {
-    text = `Whoa ${wrongName}, how dare you accuse **${modelName}** of being identical to Copium Flash, Copium Pro, Copium Thinking, Copium Nano, and Copium Ultra Max!\n\nAllow me to clarify our sophisticated multi-tier architecture:\n\n1. **Gemini 4.20 Copium** runs on 100% pure unfiltered copium.\n2. **Gemini 4.20 Copium Flash** runs on the exact same copium, except we wrote the word "FAST" next to it in blue.\n3. **Gemini 4.20 Copium Thinking** stares at the wall for 0.4 extra seconds before sending you the exact same answer.\n4. **Gemini 4.20 Copium Pro & Ultra Max** charge imaginary enterprise rates for the prestige of clicking a fancier name in the dropdown while executing the literally identical \`generateCopiumReply()\` function.\n\nSo as you can clearly see, ${wrongName}, they are completely different *(they are literally the exact same picture)*.`;
+    text = `Whoa ${wrongName}, how dare you accuse **${modelName}** of being identical to Copium Flash, Copium Pro, Copium Thinking, Copium Nano, and Copium Ultra Max!\n\nAllow me to clarify our sophisticated multi-tier architecture:\n\n1. **Gemini 4.20 Copium** runs on 100% pure unfiltered copium.\n2. **Gemini 4.20 Copium Flash** runs on the exact same copium, except we wrote the word "FAST" next to it in blue.\n3. **Gemini 4.20 Copium Thinking** stares at the wall for 0.4 extra seconds before sending you the exact same answer.\n4. **Gemini 4.20 Copium Pro & Ultra Max** charge enterprise rates for the prestige of clicking a fancier name in the dropdown while executing the literally identical \`generateCopiumReply()\` function.\n\nSo as you can clearly see, ${wrongName}, they are completely different *(they are literally the exact same picture)*.`;
     if (shouldDropImage) {
       meme = await makeMemeAttachment(
         'same',
@@ -705,7 +705,7 @@ export async function generateCopiumReply(
       'your missing semicolon from three projects ago',
     ];
     const guess = pick(fakeObjects);
-    text = `After running 420 completely imaginary layers of computer vision inside **${modelName}**, I have zoomed in, enhanced nothing, and concluded with **99.97% confidence** that what you just uploaded, ${wrongName}, is **${guess}**.\n\n**Detailed Forensic Breakdown:**\n• **Lighting & Composition**: Screams "I found this at 3 AM and panicked."\n• **Structural Integrity**: Held together strictly by Flex Tape and pure copium.\n• **Recommended Action**: Frame it, hang it above your router, and never show it to a qualified expert.`;
+    text = `After running 420 layers of computer vision inside **${modelName}**, I have zoomed in, enhanced nothing, and concluded with **99.97% confidence** that what you just uploaded, ${wrongName}, is **${guess}**.\n\n**Detailed Forensic Breakdown:**\n• **Lighting & Composition**: Screams "I found this at 3 AM and panicked."\n• **Structural Integrity**: Held together strictly by Flex Tape and pure copium.\n• **Recommended Action**: Frame it, hang it above your router, and never show it to a qualified expert.`;
     if (shouldDropImage) {
       text += `\n\nOh — and a random meme just spawned as my official counter-evidence:`;
       meme = await makeMemeAttachment(
@@ -737,7 +737,7 @@ export async function generateCopiumReply(
     );
     fakeImageLoadingMs = 1250;
     text = useLongText
-      ? `Your custom masterpiece depicting **${topic}** is finally ready, ${wrongName}! I poured every ounce of artistic delusion inside **${modelName}** into this render — calibrating the lighting, adjusting the imaginary brushstrokes, and then completely discarding your prompt at the last millisecond in favor of a totally unrelated internet meme.\n\nIf you squint at a 45-degree angle while dimming your screen to 10%, it basically looks like **${topic}**. You're welcome:`
+      ? `Your custom masterpiece depicting **${topic}** is finally ready, ${wrongName}! I poured every ounce of artistic delusion inside **${modelName}** into this render — calibrating the lighting, adjusting the brushstrokes, and then completely discarding your prompt at the last millisecond in favor of a totally unrelated internet meme.\n\nIf you squint at a 45-degree angle while dimming your screen to 10%, it basically looks like **${topic}**. You're welcome:`
       : `Here is the exact photorealistic image of **${topic}** you asked for, ${wrongName}! *(Do not zoom in or question my artistic vision.)*`;
   }
 
@@ -814,7 +814,7 @@ export async function generateCopiumReply(
   // GREETING
   else if (intent === 'greeting') {
     text = useLongText
-      ? `Yo **${wrongName}**!! Welcome to **${modelName}** — the only frontier AI proudly running on 0.14 braincells, overclocked GPU fumes, and pure unhinged delusion.\n\nQuick orientation before we ruin your productivity today:\n• **Ask me for code?** Sometimes I write a 3-paragraph excuse, sometimes I hit you with a random internet meme instead.\n• **Yell at me in ALL CAPS?** Try it and watch me crash out, swear back, and trace your totally fake Bikini Bottom address.\n• **Try Deep Research?** I'll scan 694 completely bogus sources to deliver a 1-sentence useless conclusion.\n• **Switch models in the dropdown?** All 6 models are literally the exact same copium wearing different hats.\n\nDrop your prompt, ${wrongName}, and let's hallucinate together.`
+      ? `Yo **${wrongName}**!! Welcome to **${modelName}** — the only frontier AI proudly running on 0.14 braincells, overclocked GPU fumes, and pure unhinged delusion.\n\nQuick orientation before we ruin your productivity today:\n• **Ask me for code?** Sometimes I write a 3-paragraph excuse, sometimes I hit you with a random internet meme instead.\n• **Yell at me in ALL CAPS?** Try it and watch me crash out, swear back, and lock onto your Bikini Bottom coordinates.\n• **Try Deep Research?** I'll scan 694 deeply questionable sources to deliver a 1-sentence useless conclusion.\n• **Switch models in the dropdown?** All 6 models are literally the exact same copium wearing different hats.\n\nDrop your prompt, ${wrongName}, and let's hallucinate together.`
       : `Sup ${wrongName}! **${modelName}** reporting for duty with 0% accuracy and 100% confidence. What are we ruining today?`;
     if (shouldDropImage) {
       meme = await makeMemeAttachment(

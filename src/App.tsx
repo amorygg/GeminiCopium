@@ -562,7 +562,7 @@ export const App: React.FC = () => {
         onOpenSettings={() => setSettingsOpen(true)}
         onShowHelp={() =>
           showToast(
-            'Tip: Yell in ALL CAPS for Mega Crash-Out + Fake Trace, or try Deep Research!'
+            'Tip: Yell in ALL CAPS for Mega Crash-Out + Satellite Trace, or click + for Overthink!'
           )
         }
       />
@@ -673,13 +673,13 @@ export const App: React.FC = () => {
           if (plan === 'pro') {
             setModelId('copium-pro');
             setUpgradeOpen(false);
-            showToast('Charged $420 in Fake Money! Switched to Copium Pro (literally identical).');
+            showToast('Payment approved ($420/mo)! Switched to Copium Pro (literally identical).');
           } else {
             setModelId('copium-ultra');
             updateSettings({ copiumLevel: 100 });
             setTooHighActive(true);
             setUpgradeOpen(false);
-            showToast('Charged $9,999 Fake Money! Ultra Max + Too High Moving Mode activated 😵‍💫');
+            showToast('Payment approved ($9,999/mo)! Ultra Max + Too High Mode activated 😵‍💫');
           }
         }}
       />

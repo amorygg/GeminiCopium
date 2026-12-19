@@ -1079,12 +1079,81 @@ button {
   align-items: center;
   gap: 4px;
   flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.composer-tools-left::-webkit-scrollbar {
-  display: none;
+.plus-menu-wrap {
+  position: relative;
+}
+
+.plus-btn-active {
+  background: var(--bg-chip-active);
+  color: var(--accent-blue);
+}
+
+.plus-popover-menu {
+  position: absolute;
+  bottom: 44px;
+  left: 0;
+  width: 268px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: var(--shadow-dropdown);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: popIn 0.14s ease-out;
+}
+
+.plus-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-align: left;
+  color: var(--text-primary);
+  transition: background 0.14s ease;
+}
+
+.plus-menu-item:hover {
+  background: var(--bg-surface-hover);
+}
+
+.plus-menu-item.active {
+  background: var(--bg-chip-active);
+}
+
+.plus-menu-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.plus-menu-item-title {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.plus-menu-item-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.composer-active-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 6px 0 11px;
+  border-radius: 999px;
+  background: var(--bg-chip-active);
+  color: var(--accent-blue);
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 .tool-chip {

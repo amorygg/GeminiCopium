@@ -56,18 +56,18 @@ export const PrankWidgetCard: React.FC<PrankWidgetCardProps> = ({
       <div className="prank-card fake-trace-card">
         <div className="prank-card-header" style={{ color: '#f87171' }}>
           <Terminal size={16} color="#ef4444" />
-          <span>COPIUM SATELLITE TRACE™ (100% FAKE PARODY)</span>
+          <span>GEMINI LOCATION DIAGNOSTICS</span>
         </div>
         <div className="fake-trace-terminal">
           <div className="trace-line">
             <span className="trace-key">&gt; STATUS:</span>{' '}
             <span style={{ color: '#f87171' }}>
-              {traceStep < 5 ? 'TRIANGULATING VIBES...' : 'TARGET LOCATED (IMAGINARY)'}
+              {traceStep < 5 ? 'TRIANGULATING SIGNAL...' : 'LOCATION LOCKED'}
             </span>
           </div>
           {traceStep >= 1 && (
             <div className="trace-line">
-              <span className="trace-key">&gt; FAKE IP:</span> {t.fakeIp}
+              <span className="trace-key">&gt; IP ADDRESS:</span> {t.fakeIp}
             </div>
           )}
           {traceStep >= 2 && (
@@ -100,8 +100,8 @@ export const PrankWidgetCard: React.FC<PrankWidgetCardProps> = ({
             className="prank-action-btn"
             style={{ background: '#dc2626' }}
             onClick={() => {
-              setDoneMessage('VPN spoofed to Bikini Bottom! (Chill bro, I literally made all of this up.)');
-              onToast('Relax — 100% fictional meme coordinates 😂');
+              setDoneMessage('VPN rerouted through Bikini Bottom.');
+              onToast('Cardboard VPN activated.');
             }}
           >
             Activate Cardboard VPN
@@ -119,7 +119,7 @@ export const PrankWidgetCard: React.FC<PrankWidgetCardProps> = ({
         <div className="prank-card-header">
           <Globe size={16} color="#a8c7fa" />
           <span>
-            Deep Research · {finished ? `Scanned ${dr.totalSourcesClaimed} questionable sources` : `Browsing ${dr.totalSourcesClaimed} fake sources...`}
+            Deep Research · {finished ? `Scanned ${dr.totalSourcesClaimed} sources` : `Browsing ${dr.totalSourcesClaimed} sources...`}
           </span>
         </div>
         <div className="research-source-list">
@@ -199,9 +199,9 @@ export const PrankWidgetCard: React.FC<PrankWidgetCardProps> = ({
         if (pct >= 420) {
           window.clearInterval(timer);
           setRamProgress(420);
-          setDoneMessage('Downloaded 420% imaginary RAM. Braincell still missing.');
+          setDoneMessage('Downloaded 420% additional RAM. Braincell still missing.');
           onInhaleCopium(10);
-          onToast('Successfully downloaded fake RAM (+10% Copium).');
+          onToast('Successfully downloaded extra RAM (+10% Copium).');
         } else {
           setRamProgress(pct);
         }

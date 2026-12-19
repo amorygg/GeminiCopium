@@ -80,7 +80,7 @@ export const CopiumLabModal: React.FC<CopiumLabModalProps> = ({
           <div className="setting-row">
             <div className="setting-info">
               <h4>Swearing / Crash-Out Mode</h4>
-              <p>Mega cursing tirade + fake Bikini Bottom IP trace on ALL CAPS or random snap.</p>
+              <p>Mega cursing tirade + Bikini Bottom satellite trace on ALL CAPS or random snap.</p>
             </div>
             <button
               className={`toggle-switch ${settings.enableSwearingMode ? 'on' : ''}`}
