@@ -1,0 +1,571 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import { Composer } from './components/Composer';
+import { CopiumLabModal } from './components/CopiumLabModal';
+import { MessageList } from './components/MessageList';
+import { Sidebar } from './components/Sidebar';
+import { TopBar } from './components/TopBar';
+import { UpgradeModal } from './components/UpgradeModal';
+import { WelcomeScreen } from './components/WelcomeScreen';
+import { generateCopiumReply, getRecentMemeIds } from './engine/chaosEngine';
+import { MODEL_PERSONAS, normalizeModelId } from './engine/personas';
+import { INITIAL_SEED_CHATS } from './engine/seedChats';
+import { playGlitchPop, playMemeBoom } from './engine/soundEffects';
+import {
+  ChatMessage,
+  ChatSession,
+  CopiumSettings,
+  ModelId,
+  ToolMode,
+} from './types/chat';
+
+const STORAGE_CHATS_KEY = 'gemini-copium-chats-v2';
+const STORAGE_SETTINGS_KEY = 'gemini-copium-settings-v2';
+
+const DEFAULT_SETTINGS: CopiumSettings = {
+  theme: 'dark',
+  copiumLevel: 65,
+  autoEscalate: true,
+  enableRunawayDislike: true,
+  enableBaitAndSwitch: true,
+  enableSoundEffects: false,
+  copyPrankFooter: true,
+};
+
+function loadSavedChats(): ChatSession[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_CHATS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as ChatSession[];
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map((s) => ({
+          ...s,
+          modelId: normalizeModelId(s.modelId),
+          messages: s.messages.map((m) => ({
+            ...m,
+            modelId: m.modelId ? normalizeModelId(m.modelId) : undefined,
+          })),
+        }));
+      }
+    }
+  } catch {
+    // fallback to seed chats
+  }
+  return INITIAL_SEED_CHATS;
+}
+
+function loadSavedSettings(): CopiumSettings {
+  try {
+    const raw = localStorage.getItem(STORAGE_SETTINGS_KEY);
+    if (raw) {
+      return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<CopiumSettings>) };
+    }
+  } catch {
+    // fallback
+  }
+  return DEFAULT_SETTINGS;
+}
+
+function makeChatTitle(prompt: string): string {
+  const clean = prompt.trim().replace(/\s+/g, ' ');
+  return clean.length > 34 ? `${clean.slice(0, 34)}…` : clean || 'Pure Copium Chat';
+}
+
+export const App: React.FC = () => {
+  const [sessions, setSessions] = useState<ChatSession[]>(loadSavedChats);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [modelId, setModelId] = useState<ModelId>('copium-base');
+  const [toolMode, setToolMode] = useState<ToolMode>('none');
+  const [settings, setSettings] = useState<CopiumSettings>(loadSavedSettings);
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [zoomedImage, setZoomedImage] = useState<{ src: string; alt: string } | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const abortGenerationRef = useRef<boolean>(false);
+
+  const activeSession = useMemo(
+    () => sessions.find((s) => s.id === activeSessionId) ?? null,
+    [sessions, activeSessionId]
+  );
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', settings.theme);
+  }, [settings.theme]);
+
+  useEffect(() => {
+    try {
+      const sanitized = sessions.map((s) => ({
+        ...s,
+        messages: s.messages.map((m) => ({
+          ...m,
+          streamPhase: 'done' as const,
+          visibleText: undefined,
+        })),
+      }));
+      localStorage.setItem(STORAGE_CHATS_KEY, JSON.stringify(sanitized));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [sessions]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      // ignore
+    }
+  }, [settings]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({
+        top: scrollRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
+  }, [activeSession?.messages.length, isGenerating]);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 3400);
+  };
+
+  const updateSettings = (patch: Partial<CopiumSettings>) => {
+    setSettings((prev) => ({ ...prev, ...patch }));
+  };
+
+  const inhaleCopium = (amount: number) => {
+    setSettings((prev) => ({
+      ...prev,
+      copiumLevel: Math.min(100, Math.max(0, prev.copiumLevel + amount)),
+    }));
+  };
+
+  const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+
+  const patchMessage = (
+    sessionId: string,
+    msgId: string,
+    updater: (m: ChatMessage) => ChatMessage
+  ) => {
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === sessionId
+          ? {
+              ...s,
+              updatedAt: Date.now(),
+              messages: s.messages.map((m) => (m.id === msgId ? updater(m) : m)),
+            }
+          : s
+      )
+    );
+  };
+
+  const streamModelResponse = async (
+    sessionId: string,
+    modelMsgId: string,
+    replyData: Omit<ChatMessage, 'id' | 'timestamp'>
+  ) => {
+    abortGenerationRef.current = false;
+    setIsGenerating(true);
+
+    const checkAborted = () => {
+      if (abortGenerationRef.current) {
+        patchMessage(sessionId, modelMsgId, (m) => ({
+          ...m,
+          text:
+            m.visibleText && m.visibleText.length > 10
+              ? `${m.visibleText}\n\n*[Interrupted by user — cowardly move tbh]*`
+              : '*[Stopped hallucinating mid-sentence. You can’t silence the truth.]*',
+          visibleText: undefined,
+          streamPhase: 'done',
+        }));
+        return true;
+      }
+      return false;
+    };
+
+    try {
+      // Phase 1: Thinking shimmer
+      await sleep(replyData.thinking ? 620 : 300);
+      if (checkAborted()) return;
+
+      // Phase 2: Optional Bait-and-Switch!
+      if (replyData.baitText) {
+        const bait = replyData.baitText;
+        patchMessage(sessionId, modelMsgId, (m) => ({
+          ...m,
+          streamPhase: 'bait',
+          visibleText: '',
+        }));
+
+        for (let i = 0; i <= bait.length; i += 6) {
+          if (checkAborted()) return;
+          patchMessage(sessionId, modelMsgId, (m) => ({
+            ...m,
+            visibleText: bait.slice(0, i),
+          }));
+          await sleep(16);
+        }
+
+        await sleep(520);
+        if (checkAborted()) return;
+
+        playGlitchPop(settings.enableSoundEffects);
+        patchMessage(sessionId, modelMsgId, (m) => ({
+          ...m,
+          streamPhase: 'deleting',
+        }));
+
+        for (let i = bait.length; i >= 0; i -= 14) {
+          if (checkAborted()) return;
+          patchMessage(sessionId, modelMsgId, (m) => ({
+            ...m,
+            visibleText: bait.slice(0, i),
+          }));
+          await sleep(11);
+        }
+        await sleep(160);
+      }
+
+      // Phase 3: Adaptive brisk streaming for long unhinged copium essays!
+      const fullText = replyData.text;
+      const chunkSize = fullText.length > 500 ? 14 : fullText.length > 240 ? 9 : 5;
+      patchMessage(sessionId, modelMsgId, (m) => ({
+        ...m,
+        streamPhase: 'typing',
+        visibleText: '',
+      }));
+
+      for (let i = 0; i <= fullText.length; i += chunkSize) {
+        if (checkAborted()) return;
+        patchMessage(sessionId, modelMsgId, (m) => ({
+          ...m,
+          visibleText: fullText.slice(0, i),
+        }));
+        await sleep(14);
+      }
+      patchMessage(sessionId, modelMsgId, (m) => ({
+        ...m,
+        visibleText: fullText,
+      }));
+
+      // Phase 4: Shimmering Gemini "Creating image..." reveal
+      if (replyData.meme) {
+        if (checkAborted()) return;
+        patchMessage(sessionId, modelMsgId, (m) => ({
+          ...m,
+          streamPhase: 'image-loading',
+        }));
+        await sleep(replyData.fakeImageLoadingMs ?? 1050);
+        if (checkAborted()) return;
+        playMemeBoom(settings.enableSoundEffects);
+      }
+
+      patchMessage(sessionId, modelMsgId, (m) => ({
+        ...m,
+        streamPhase: 'done',
+        visibleText: undefined,
+      }));
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleSend = async (
+    prompt: string,
+    attachedImage?: { dataUrl: string; name: string }
+  ) => {
+    if (isGenerating) return;
+
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      role: 'user',
+      text: prompt,
+      userImage: attachedImage?.dataUrl,
+      userImageName: attachedImage?.name,
+      timestamp: Date.now(),
+      streamPhase: 'done',
+    };
+
+    let targetSessionId = activeSessionId;
+    let existingMessages: ChatMessage[] = activeSession?.messages ?? [];
+
+    if (!targetSessionId) {
+      targetSessionId = `chat-${Date.now()}`;
+      const newSession: ChatSession = {
+        id: targetSessionId,
+        title: makeChatTitle(prompt),
+        modelId,
+        updatedAt: Date.now(),
+        messages: [userMsg],
+      };
+      setSessions((prev) => [newSession, ...prev]);
+      setActiveSessionId(targetSessionId);
+      existingMessages = [userMsg];
+    } else {
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === targetSessionId
+            ? {
+                ...s,
+                updatedAt: Date.now(),
+                messages: [...s.messages, userMsg],
+              }
+            : s
+        )
+      );
+      existingMessages = [...existingMessages, userMsg];
+    }
+
+    const nextCopium = settings.autoEscalate
+      ? Math.min(100, settings.copiumLevel + 4)
+      : settings.copiumLevel;
+
+    const effectiveSettings = { ...settings, copiumLevel: nextCopium };
+    if (settings.autoEscalate && nextCopium !== settings.copiumLevel) {
+      setSettings(effectiveSettings);
+    }
+
+    const replyData = await generateCopiumReply({
+      prompt,
+      userImage: attachedImage?.dataUrl,
+      modelId,
+      settings: effectiveSettings,
+      toolMode,
+      recentMemeIds: getRecentMemeIds(existingMessages),
+      turnCount: existingMessages.filter((m) => m.role === 'user').length,
+    });
+
+    const modelMsgId = `m-${Date.now()}`;
+    const placeholderModelMsg: ChatMessage = {
+      ...replyData,
+      id: modelMsgId,
+      timestamp: Date.now(),
+      streamPhase: 'thinking',
+      visibleText: '',
+    };
+
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === targetSessionId
+          ? {
+              ...s,
+              updatedAt: Date.now(),
+              messages: [...s.messages, placeholderModelMsg],
+            }
+          : s
+      )
+    );
+
+    await streamModelResponse(targetSessionId, modelMsgId, replyData);
+  };
+
+  const handleRegenerate = async (modelMsgId: string) => {
+    if (!activeSession || isGenerating) return;
+    const msgIdx = activeSession.messages.findIndex((m) => m.id === modelMsgId);
+    if (msgIdx < 0) return;
+
+    const prevUserMsg = activeSession.messages
+      .slice(0, msgIdx)
+      .reverse()
+      .find((m) => m.role === 'user');
+    if (!prevUserMsg) return;
+
+    const boostedSettings = {
+      ...settings,
+      copiumLevel: Math.min(100, settings.copiumLevel + 7),
+    };
+    setSettings(boostedSettings);
+    showToast('Regenerating with +7% extra copium...');
+
+    const replyData = await generateCopiumReply({
+      prompt: prevUserMsg.text,
+      userImage: prevUserMsg.userImage,
+      modelId,
+      settings: boostedSettings,
+      toolMode,
+      recentMemeIds: getRecentMemeIds(activeSession.messages),
+      turnCount: activeSession.messages.filter((m) => m.role === 'user').length,
+    });
+
+    patchMessage(activeSession.id, modelMsgId, () => ({
+      ...replyData,
+      id: modelMsgId,
+      timestamp: Date.now(),
+      streamPhase: 'thinking',
+      visibleText: '',
+    }));
+
+    await streamModelResponse(activeSession.id, modelMsgId, replyData);
+  };
+
+  const handleFeedback = (msgId: string, fb: 'up' | 'down') => {
+    if (!activeSessionId) return;
+    patchMessage(activeSessionId, msgId, (m) => ({
+      ...m,
+      feedback: m.feedback === fb ? null : fb,
+    }));
+  };
+
+  const handleDeleteSession = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSessions((prev) => prev.filter((s) => s.id !== id));
+    if (activeSessionId === id) {
+      setActiveSessionId(null);
+    }
+    showToast('Chat erased from timeline.');
+  };
+
+  const handleNewChat = () => {
+    abortGenerationRef.current = true;
+    setIsGenerating(false);
+    setActiveSessionId(null);
+  };
+
+  const handleSelectSession = (id: string) => {
+    abortGenerationRef.current = true;
+    setIsGenerating(false);
+    setActiveSessionId(id);
+    const found = sessions.find((s) => s.id === id);
+    if (found) setModelId(normalizeModelId(found.modelId));
+  };
+
+  const handleSelectModel = (nextModel: ModelId) => {
+    setModelId(nextModel);
+    const nextName = MODEL_PERSONAS[nextModel].name;
+    showToast(`Switched to ${nextName} (spoiler: literally the exact same copium)`);
+  };
+
+  const handleResetChats = () => {
+    setSessions(INITIAL_SEED_CHATS);
+    setActiveSessionId(null);
+    updateSettings({ copiumLevel: 65 });
+    setSettingsOpen(false);
+    showToast('Demo chats restored & copium tank refilled!');
+  };
+
+  return (
+    <div className="gemini-shell">
+      <Sidebar
+        sessions={sessions}
+        activeSessionId={activeSessionId}
+        collapsed={sidebarCollapsed}
+        mobileOpen={mobileSidebarOpen}
+        copiumLevel={settings.copiumLevel}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
+        onNewChat={handleNewChat}
+        onSelectSession={handleSelectSession}
+        onDeleteSession={handleDeleteSession}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onShowHelp={() =>
+          showToast('Help Tip #1: All 6 models are identical. Ask for code to get memes instead.')
+        }
+      />
+
+      <main className="gemini-main">
+        <TopBar
+          modelId={modelId}
+          theme={settings.theme}
+          copiumLevel={settings.copiumLevel}
+          onSelectModel={handleSelectModel}
+          onToggleTheme={() =>
+            updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })
+          }
+          onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
+          onOpenUpgrade={() => setUpgradeOpen(true)}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+
+        <div className="chat-scroll-container" ref={scrollRef}>
+          {!activeSession || activeSession.messages.length === 0 ? (
+            <WelcomeScreen
+              copiumLevel={settings.copiumLevel}
+              onSelectPrompt={(prompt) => handleSend(prompt)}
+            />
+          ) : (
+            <MessageList
+              messages={activeSession.messages}
+              settings={settings}
+              onFeedback={handleFeedback}
+              onRegenerate={handleRegenerate}
+              onInhaleCopium={inhaleCopium}
+              onToast={showToast}
+              onZoomImage={(src, alt) => setZoomedImage({ src, alt })}
+            />
+          )}
+        </div>
+
+        <Composer
+          disabled={false}
+          isGenerating={isGenerating}
+          modelId={modelId}
+          toolMode={toolMode}
+          onSelectModel={handleSelectModel}
+          onChangeToolMode={setToolMode}
+          onSend={handleSend}
+          onStop={() => {
+            abortGenerationRef.current = true;
+          }}
+          onToast={showToast}
+        />
+      </main>
+
+      <CopiumLabModal
+        open={settingsOpen}
+        settings={settings}
+        onClose={() => setSettingsOpen(false)}
+        onUpdateSettings={updateSettings}
+        onResetChats={handleResetChats}
+      />
+
+      <UpgradeModal
+        open={upgradeOpen}
+        onClose={() => setUpgradeOpen(false)}
+        onActivateUltra={() => {
+          setModelId('copium-ultra');
+          updateSettings({ copiumLevel: 100 });
+          setUpgradeOpen(false);
+          showToast('Activated Copium Ultra Max! (Literally nothing changed under the hood.)');
+        }}
+      />
+
+      {zoomedImage && (
+        <div className="modal-backdrop" onClick={() => setZoomedImage(null)}>
+          <div style={{ position: 'relative' }} onClick={(e) => e.stopPropagation()}>
+            <button
+              className="meme-overlay-btn"
+              style={{ position: 'absolute', top: 12, right: 12, width: 38, height: 38 }}
+              onClick={() => setZoomedImage(null)}
+              aria-label="Close preview"
+            >
+              <X size={20} />
+            </button>
+            <img
+              src={zoomedImage.src}
+              alt={zoomedImage.alt}
+              className="lightbox-img"
+            />
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className="toast-container">
+          <div className="toast-pill">{toast}</div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;

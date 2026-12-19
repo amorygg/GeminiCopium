@@ -1,0 +1,156 @@
+import React from 'react';
+import { Flame, RotateCcw, X } from 'lucide-react';
+import { CopiumSettings } from '../types/chat';
+
+interface CopiumLabModalProps {
+  open: boolean;
+  settings: CopiumSettings;
+  onClose: () => void;
+  onUpdateSettings: (patch: Partial<CopiumSettings>) => void;
+  onResetChats: () => void;
+}
+
+export const CopiumLabModal: React.FC<CopiumLabModalProps> = ({
+  open,
+  settings,
+  onClose,
+  onUpdateSettings,
+  onResetChats,
+}) => {
+  if (!open) return null;
+
+  const levelLabel =
+    settings.copiumLevel >= 85
+      ? 'OVERDOSE (3 AM Fever Dream)'
+      : settings.copiumLevel >= 60
+        ? 'Peak Delulu'
+        : settings.copiumLevel >= 30
+          ? 'Mild Sass & Random JPEGs'
+          : 'Suspiciously Normal (Still Lying)';
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <div className="modal-title">
+            <Flame size={20} color="#34d399" />
+            <span>Copium Lab & Settings</span>
+          </div>
+          <button className="icon-btn" onClick={onClose} aria-label="Close">
+            <X size={19} />
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5 }}>
+            <span style={{ fontWeight: 600 }}>Copium Intensity</span>
+            <span style={{ color: 'var(--accent-blue)', fontWeight: 600 }}>
+              {settings.copiumLevel}% — {levelLabel}
+            </span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={settings.copiumLevel}
+            onChange={(e) => onUpdateSettings({ copiumLevel: Number(e.target.value) })}
+            className="copium-slider"
+          />
+        </div>
+
+        <div>
+          <div className="setting-row">
+            <div className="setting-info">
+              <h4>Auto-Escalate Copium</h4>
+              <p>Gradually increases model delusion with every message you send.</p>
+            </div>
+            <button
+              className={`toggle-switch ${settings.autoEscalate ? 'on' : ''}`}
+              onClick={() => onUpdateSettings({ autoEscalate: !settings.autoEscalate })}
+              aria-label="Toggle auto escalate"
+            >
+              <div className="toggle-knob" />
+            </button>
+          </div>
+
+          <div className="setting-row">
+            <div className="setting-info">
+              <h4>Bait-and-Switch Streaming</h4>
+              <p>Starts typing a helpful answer, then backspaces it into pure trolling.</p>
+            </div>
+            <button
+              className={`toggle-switch ${settings.enableBaitAndSwitch ? 'on' : ''}`}
+              onClick={() =>
+                onUpdateSettings({ enableBaitAndSwitch: !settings.enableBaitAndSwitch })
+              }
+              aria-label="Toggle bait and switch"
+            >
+              <div className="toggle-knob" />
+            </button>
+          </div>
+
+          <div className="setting-row">
+            <div className="setting-info">
+              <h4>Runaway Thumbs-Down</h4>
+              <p>Dislike button dodges your cursor twice before giving up.</p>
+            </div>
+            <button
+              className={`toggle-switch ${settings.enableRunawayDislike ? 'on' : ''}`}
+              onClick={() =>
+                onUpdateSettings({ enableRunawayDislike: !settings.enableRunawayDislike })
+              }
+              aria-label="Toggle runaway dislike"
+            >
+              <div className="toggle-knob" />
+            </button>
+          </div>
+
+          <div className="setting-row">
+            <div className="setting-info">
+              <h4>Meme Sound Effects</h4>
+              <p>Synthesized bass boom & glitch pop when memes drop.</p>
+            </div>
+            <button
+              className={`toggle-switch ${settings.enableSoundEffects ? 'on' : ''}`}
+              onClick={() =>
+                onUpdateSettings({ enableSoundEffects: !settings.enableSoundEffects })
+              }
+              aria-label="Toggle sound effects"
+            >
+              <div className="toggle-knob" />
+            </button>
+          </div>
+
+          <div className="setting-row">
+            <div className="setting-info">
+              <h4>Copy Prank Citation</h4>
+              <p>Appends "Certified by Gemini Copium (0% accurate)" when copying.</p>
+            </div>
+            <button
+              className={`toggle-switch ${settings.copyPrankFooter ? 'on' : ''}`}
+              onClick={() => onUpdateSettings({ copyPrankFooter: !settings.copyPrankFooter })}
+              aria-label="Toggle copy prank"
+            >
+              <div className="toggle-knob" />
+            </button>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <button
+            className="tool-chip"
+            style={{ border: '1px solid var(--border-subtle)' }}
+            onClick={onResetChats}
+          >
+            <RotateCcw size={14} />
+            <span>Reset Demo Chats</span>
+          </button>
+
+          <button className="prank-action-btn" onClick={onClose}>
+            Done Coping
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
