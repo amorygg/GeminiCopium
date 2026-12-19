@@ -36,15 +36,15 @@ export const GeminiSparkle: React.FC<GeminiSparkleProps> = ({
       <defs>
         {angry ? (
           <linearGradient id={gradId} x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ef4444" />
-            <stop offset="50%" stopColor="#f97316" />
-            <stop offset="100%" stopColor="#dc2626" />
+            <stop offset="0%" stopColor="#ff1e1e" />
+            <stop offset="50%" stopColor="#ff6b00" />
+            <stop offset="100%" stopColor="#b91c1c" />
           </linearGradient>
         ) : (
           <linearGradient id={gradId} x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#4285f4" />
-            <stop offset="48%" stopColor="#9b72cb" />
-            <stop offset="100%" stopColor="#d96570" />
+            <stop offset="0%" stopColor="#ff5252" />
+            <stop offset="50%" stopColor="#ef233c" />
+            <stop offset="100%" stopColor="#990011" />
           </linearGradient>
         )}
       </defs>

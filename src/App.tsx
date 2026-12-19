@@ -91,6 +91,7 @@ export const App: React.FC = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [realityBannerDismissed, setRealityBannerDismissed] = useState(false);
+  const [tooHighActive, setTooHighActive] = useState(false);
   const [zoomedImage, setZoomedImage] = useState<{ src: string; alt: string } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -402,6 +403,15 @@ export const App: React.FC = () => {
       setSettings(effectiveSettings);
     }
 
+    // Trigger "Too High — Everything Starts Moving" event at 100% Copium or ~14% random chance when >= 82%!
+    if (
+      !tooHighActive &&
+      (nextCopium >= 100 || (nextCopium >= 82 && Math.random() < 0.14))
+    ) {
+      setTooHighActive(true);
+      showToast('😵‍💫 TOO HIGH EVENT: Bro why is the entire UI moving right now?!');
+    }
+
     const replyData = await generateCopiumReply({
       prompt,
       userImage: attachedImage?.dataUrl,
@@ -530,8 +540,14 @@ export const App: React.FC = () => {
     showToast('Demo chats restored & copium tank refilled!');
   };
 
+  const handleSoberUp = () => {
+    setTooHighActive(false);
+    updateSettings({ copiumLevel: 60 });
+    showToast('Drank 1 glass of water 💧 The walls stopped breathing.');
+  };
+
   return (
-    <div className="gemini-shell">
+    <div className={`gemini-shell ${tooHighActive ? 'too-high-mode' : ''}`}>
       <Sidebar
         sessions={sessions}
         activeSessionId={activeSessionId}
@@ -552,7 +568,18 @@ export const App: React.FC = () => {
       />
 
       <main className="gemini-main">
-        {gravityGlitchActive && !realityBannerDismissed && (
+        {tooHighActive && (
+          <div className="too-high-banner">
+            <span>
+              😵‍💫 <strong>TOO HIGH EVENT:</strong> Bro we inhaled way too much copium — everything on screen is moving and breathing!
+            </span>
+            <button className="sober-up-btn" onClick={handleSoberUp}>
+              Drink Water &amp; Sober Up 💧
+            </button>
+          </div>
+        )}
+
+        {gravityGlitchActive && !realityBannerDismissed && !tooHighActive && (
           <div className="reality-expired-banner">
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
               <AlertTriangle size={15} />
@@ -622,19 +649,38 @@ export const App: React.FC = () => {
       <CopiumLabModal
         open={settingsOpen}
         settings={settings}
+        tooHighActive={tooHighActive}
         onClose={() => setSettingsOpen(false)}
         onUpdateSettings={updateSettings}
+        onTriggerTooHigh={() => {
+          if (tooHighActive) {
+            handleSoberUp();
+          } else {
+            updateSettings({ copiumLevel: 100 });
+            setTooHighActive(true);
+            setSettingsOpen(false);
+            showToast('😵‍💫 TOO HIGH EVENT TRIGGERED! Hold onto your monitor!');
+          }
+        }}
         onResetChats={handleResetChats}
       />
 
       <UpgradeModal
         open={upgradeOpen}
+        currentModelId={modelId}
         onClose={() => setUpgradeOpen(false)}
-        onActivateUltra={() => {
-          setModelId('copium-ultra');
-          updateSettings({ copiumLevel: 100 });
-          setUpgradeOpen(false);
-          showToast('Activated Copium Ultra Max + 100% Gravity Glitch!');
+        onActivatePlan={(plan) => {
+          if (plan === 'pro') {
+            setModelId('copium-pro');
+            setUpgradeOpen(false);
+            showToast('Charged $420 in Fake Money! Switched to Copium Pro (literally identical).');
+          } else {
+            setModelId('copium-ultra');
+            updateSettings({ copiumLevel: 100 });
+            setTooHighActive(true);
+            setUpgradeOpen(false);
+            showToast('Charged $9,999 Fake Money! Ultra Max + Too High Moving Mode activated 😵‍💫');
+          }
         }}
       />
 

@@ -259,9 +259,9 @@ export async function exportExchangeAsMemeCard(
 
   const replyStartY = bubbleY + bubbleH + 42;
   const grad = ctx.createLinearGradient(36, replyStartY - 12, 68, replyStartY + 20);
-  grad.addColorStop(0, '#4285f4');
-  grad.addColorStop(0.5, '#9b72cb');
-  grad.addColorStop(1, '#d96570');
+  grad.addColorStop(0, '#ff5252');
+  grad.addColorStop(0.5, '#ef233c');
+  grad.addColorStop(1, '#990011');
   ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.arc(52, replyStartY + 4, 14, 0, Math.PI * 2);

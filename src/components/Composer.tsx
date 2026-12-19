@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowUp,
-  Brain,
   Check,
   ChevronDown,
   Flame,
@@ -200,15 +199,6 @@ export const Composer: React.FC<ComposerProps> = ({
             >
               <ImagePlus size={15} />
               <span>Random Meme</span>
-            </button>
-
-            <button
-              className={`tool-chip ${toolMode === 'overthink' ? 'active' : ''}`}
-              onClick={() => toggleTool('overthink')}
-              title="Longer wall-of-text rant & feral Show Thinking logs"
-            >
-              <Brain size={15} />
-              <span>Overthink</span>
             </button>
           </div>
 

@@ -5,16 +5,20 @@ import { CopiumSettings } from '../types/chat';
 interface CopiumLabModalProps {
   open: boolean;
   settings: CopiumSettings;
+  tooHighActive: boolean;
   onClose: () => void;
   onUpdateSettings: (patch: Partial<CopiumSettings>) => void;
+  onTriggerTooHigh: () => void;
   onResetChats: () => void;
 }
 
 export const CopiumLabModal: React.FC<CopiumLabModalProps> = ({
   open,
   settings,
+  tooHighActive,
   onClose,
   onUpdateSettings,
+  onTriggerTooHigh,
   onResetChats,
 }) => {
   if (!open) return null;
@@ -184,7 +188,7 @@ export const CopiumLabModal: React.FC<CopiumLabModalProps> = ({
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <button
             className="tool-chip"
             style={{ border: '1px solid var(--border-subtle)' }}
@@ -192,6 +196,17 @@ export const CopiumLabModal: React.FC<CopiumLabModalProps> = ({
           >
             <RotateCcw size={14} />
             <span>Reset Demo Chats</span>
+          </button>
+
+          <button
+            className="tool-chip"
+            style={{
+              border: '1px solid rgba(239, 68, 68, 0.45)',
+              color: '#f87171',
+            }}
+            onClick={onTriggerTooHigh}
+          >
+            <span>{tooHighActive ? 'Drink Water & Sober Up 💧' : 'Get Too High 😵‍💫'}</span>
           </button>
 
           <button className="prank-action-btn" onClick={onClose}>

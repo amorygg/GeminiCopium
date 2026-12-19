@@ -1,0 +1,14 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fav-red-grad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff5252" />
+      <stop offset="50%" stop-color="#ef233c" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#131314" />
+  <path
+    d="M32 7C32 20.8071 20.8071 32 7 32C20.8071 32 32 43.1929 32 57C32 43.1929 43.1929 32 57 32C43.1929 32 32 20.8071 32 7Z"
+    fill="url(#fav-red-grad)"
+  />
+</svg>

@@ -1071,13 +1071,20 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: nowrap;
 }
 
 .composer-tools-left {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.composer-tools-left::-webkit-scrollbar {
+  display: none;
 }
 
 .tool-chip {
@@ -1085,12 +1092,14 @@ button {
   align-items: center;
   gap: 6px;
   height: 34px;
-  padding: 0 12px;
+  padding: 0 11px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
   transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .tool-chip:hover {
@@ -1503,6 +1512,293 @@ button {
 
 .gravity-glitch-thread .model-message-row:nth-child(even) {
   transform: rotate(0.75deg);
+}
+
+/* === FAKE 3-TIER UPGRADE PLAN MODAL === */
+.upgrade-modal-wide {
+  max-width: 880px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.upgrade-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.billing-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.billing-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.billing-pill.active {
+  background: var(--bg-main);
+  color: var(--text-primary);
+}
+
+.upgrade-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.upgrade-tier-card {
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.upgrade-tier-card.featured {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.1), var(--bg-main) 55%);
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.14);
+}
+
+.tier-top {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tier-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tier-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(168, 199, 250, 0.16);
+  color: var(--accent-blue);
+  letter-spacing: 0.04em;
+}
+
+.tier-badge.ultra {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.tier-price {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tier-price span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.tier-tagline {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.tier-perks {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.tier-perks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.tier-btn {
+  width: 100%;
+  height: 38px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+.tier-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.tier-btn.secondary {
+  background: var(--bg-surface-elevated);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.tier-btn.primary {
+  background: var(--accent-blue-strong);
+  color: #ffffff;
+}
+
+.tier-btn.ultra {
+  background: linear-gradient(90deg, #ef4444, #dc2626, #f97316);
+  color: #ffffff;
+}
+
+.fake-checkout-box {
+  padding: 48px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  border-radius: 16px;
+  background: var(--bg-main);
+  border: 1px dashed rgba(239, 68, 68, 0.45);
+}
+
+@media (max-width: 760px) {
+  .upgrade-tiers-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* === TOO HIGH EVENT: EVERYTHING STARTS MOVING === */
+.too-high-banner {
+  background: linear-gradient(90deg, #7f1d1d, #581c87, #065f46, #7f1d1d);
+  background-size: 300% 100%;
+  animation: rainbowSlide 5s linear infinite;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 9px 18px;
+  font-size: 12.5px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  z-index: 40;
+}
+
+.sober-up-btn {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.sober-up-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.04);
+}
+
+.gemini-shell.too-high-mode {
+  box-shadow: inset 0 0 60px rgba(239, 68, 68, 0.25);
+  animation: tooHighAura 7s ease-in-out infinite;
+}
+
+.gemini-shell.too-high-mode .gemini-topbar {
+  animation: highWaveTop 4.8s ease-in-out infinite;
+}
+
+.gemini-shell.too-high-mode .history-item:nth-child(odd) {
+  animation: highDriftX 3.8s ease-in-out infinite;
+}
+
+.gemini-shell.too-high-mode .history-item:nth-child(even) {
+  animation: highDriftX 4.5s ease-in-out infinite reverse;
+}
+
+.gemini-shell.too-high-mode .user-bubble {
+  animation: highFloatA 4.2s ease-in-out infinite;
+}
+
+.gemini-shell.too-high-mode .model-message-row {
+  animation: highFloatB 5.2s ease-in-out infinite;
+}
+
+.gemini-shell.too-high-mode .meme-img-frame {
+  animation: highBreathe 3.6s ease-in-out infinite;
+}
+
+.gemini-shell.too-high-mode .suggestion-card:nth-child(odd) {
+  animation: highFloatA 3.9s ease-in-out infinite;
+}
+
+.gemini-shell.too-high-mode .suggestion-card:nth-child(even) {
+  animation: highFloatB 4.4s ease-in-out infinite;
+}
+
+.gemini-shell.too-high-mode .welcome-greeting {
+  animation: highBreathe 3.2s ease-in-out infinite;
+}
+
+.gemini-shell.too-high-mode .composer-box {
+  animation: highBoatRock 4.6s ease-in-out infinite;
+}
+
+@keyframes tooHighAura {
+  0%, 100% { filter: hue-rotate(0deg) saturate(1.1); }
+  50% { filter: hue-rotate(38deg) saturate(1.35); }
+}
+
+@keyframes highWaveTop {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(3px) rotate(0.7deg); }
+}
+
+@keyframes highDriftX {
+  0%, 100% { transform: translateX(0px) rotate(0deg); }
+  50% { transform: translateX(7px) rotate(-1.2deg); }
+}
+
+@keyframes highFloatA {
+  0%, 100% { transform: translate(0px, 0px) rotate(-0.8deg); }
+  50% { transform: translate(-8px, -7px) rotate(1.4deg); }
+}
+
+@keyframes highFloatB {
+  0%, 100% { transform: translate(0px, 0px) rotate(0.6deg); }
+  50% { transform: translate(7px, -6px) rotate(-1.3deg); }
+}
+
+@keyframes highBreathe {
+  0%, 100% { transform: scale(1) rotate(-1deg); }
+  50% { transform: scale(1.035) rotate(1.4deg); }
+}
+
+@keyframes highBoatRock {
+  0%, 100% { transform: translateY(0px) rotate(-0.9deg); }
+  50% { transform: translateY(-5px) rotate(0.9deg); }
 }
 
 @keyframes sparkleSpin {
