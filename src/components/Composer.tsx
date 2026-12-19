@@ -5,6 +5,7 @@ import {
   Check,
   ChevronDown,
   Flame,
+  Globe,
   ImagePlus,
   Mic,
   Plus,
@@ -17,24 +18,28 @@ import { ModelId, ToolMode } from '../types/chat';
 interface ComposerProps {
   disabled: boolean;
   isGenerating: boolean;
+  rageQuitActive: boolean;
   modelId: ModelId;
   toolMode: ToolMode;
   onSelectModel: (id: ModelId) => void;
   onChangeToolMode: (mode: ToolMode) => void;
   onSend: (text: string, image?: { dataUrl: string; name: string }) => void;
   onStop: () => void;
+  onBegToReturn: () => void;
   onToast: (msg: string) => void;
 }
 
 export const Composer: React.FC<ComposerProps> = ({
   disabled,
   isGenerating,
+  rageQuitActive,
   modelId,
   toolMode,
   onSelectModel,
   onChangeToolMode,
   onSend,
   onStop,
+  onBegToReturn,
   onToast,
 }) => {
   const [text, setText] = useState('');
@@ -66,7 +71,7 @@ export const Composer: React.FC<ComposerProps> = ({
   };
 
   const handleSubmit = () => {
-    if (disabled || isGenerating) return;
+    if (disabled || isGenerating || rageQuitActive) return;
     const trimmed = text.trim();
     if (!trimmed && !attachedImage) return;
     onSend(trimmed || 'What is in this image?', attachedImage ?? undefined);
@@ -107,7 +112,18 @@ export const Composer: React.FC<ComposerProps> = ({
 
   return (
     <div className="composer-outer">
-      <div className="composer-box">
+      {rageQuitActive && (
+        <div className="rage-quit-banner">
+          <span>
+            <strong>Gemini Copium has left the chat.</strong> You pushed its 0.14 braincells too far.
+          </span>
+          <button className="prank-action-btn" onClick={onBegToReturn}>
+            Beg Gemini to Come Back 🙏
+          </button>
+        </div>
+      )}
+
+      <div className={`composer-box ${rageQuitActive ? 'composer-locked' : ''}`}>
         {attachedImage && (
           <div className="composer-preview-bar">
             <div className="composer-preview-chip">
@@ -157,6 +173,15 @@ export const Composer: React.FC<ComposerProps> = ({
               onClick={() => fileInputRef.current?.click()}
             >
               <Plus size={19} />
+            </button>
+
+            <button
+              className={`tool-chip ${toolMode === 'deep-research' ? 'active' : ''}`}
+              onClick={() => toggleTool('deep-research')}
+              title="Scans 420+ fake sources for a 1-sentence useless conclusion"
+            >
+              <Globe size={15} />
+              <span>Deep Research</span>
             </button>
 
             <button
@@ -253,7 +278,7 @@ export const Composer: React.FC<ComposerProps> = ({
               <button
                 className="send-btn"
                 onClick={handleSubmit}
-                disabled={!text.trim() && !attachedImage}
+                disabled={rageQuitActive || (!text.trim() && !attachedImage)}
                 title="Send message"
                 aria-label="Send message"
               >

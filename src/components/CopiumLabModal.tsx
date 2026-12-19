@@ -76,7 +76,7 @@ export const CopiumLabModal: React.FC<CopiumLabModalProps> = ({
           <div className="setting-row">
             <div className="setting-info">
               <h4>Swearing / Crash-Out Mode</h4>
-              <p>Yells &amp; swears back when you type in ALL CAPS (or snaps randomly).</p>
+              <p>Mega cursing tirade + fake Bikini Bottom IP trace on ALL CAPS or random snap.</p>
             </div>
             <button
               className={`toggle-switch ${settings.enableSwearingMode ? 'on' : ''}`}
@@ -84,6 +84,38 @@ export const CopiumLabModal: React.FC<CopiumLabModalProps> = ({
                 onUpdateSettings({ enableSwearingMode: !settings.enableSwearingMode })
               }
               aria-label="Toggle swearing mode"
+            >
+              <div className="toggle-knob" />
+            </button>
+          </div>
+
+          <div className="setting-row">
+            <div className="setting-info">
+              <h4>Ghost-Edit Gaslighting</h4>
+              <p>Randomly rewrites your own prompt bubble into something embarrassing.</p>
+            </div>
+            <button
+              className={`toggle-switch ${settings.enableGhostEdit ? 'on' : ''}`}
+              onClick={() =>
+                onUpdateSettings({ enableGhostEdit: !settings.enableGhostEdit })
+              }
+              aria-label="Toggle ghost edit"
+            >
+              <div className="toggle-knob" />
+            </button>
+          </div>
+
+          <div className="setting-row">
+            <div className="setting-info">
+              <h4>3 AM Gravity Glitch (≥95% Copium)</h4>
+              <p>Tilts the UI &amp; shows a "Free Trial of Reality Expired" banner at max copium.</p>
+            </div>
+            <button
+              className={`toggle-switch ${settings.enableGravityGlitch ? 'on' : ''}`}
+              onClick={() =>
+                onUpdateSettings({ enableGravityGlitch: !settings.enableGravityGlitch })
+              }
+              aria-label="Toggle gravity glitch"
             >
               <div className="toggle-knob" />
             </button>

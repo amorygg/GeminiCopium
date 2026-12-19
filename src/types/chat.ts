@@ -6,7 +6,7 @@ export type ModelId =
   | 'copium-ultra'
   | 'copium-nano';
 
-export type ToolMode = 'none' | 'deep-cope' | 'cursed-image' | 'overthink';
+export type ToolMode = 'none' | 'deep-cope' | 'cursed-image' | 'overthink' | 'deep-research';
 
 export interface MemeAttachment {
   id: string;
@@ -18,15 +18,33 @@ export interface MemeAttachment {
   isCanvasMeme?: boolean;
 }
 
+export interface FakeTraceData {
+  fakeIp: string;
+  fakeAddress: string;
+  fakeCoords: string;
+  fakeIsp: string;
+  fakeDevice: string;
+  threatNote: string;
+}
+
+export interface DeepResearchData {
+  query: string;
+  sources: string[];
+  totalSourcesClaimed: number;
+}
+
 export interface PrankWidget {
-  type: 'captcha' | 'quota' | 'copium-rx';
+  type: 'captcha' | 'quota' | 'copium-rx' | 'fake-trace' | 'deep-research';
   promptTitle?: string;
   subtitle?: string;
   resolved?: boolean;
+  fakeTrace?: FakeTraceData;
+  deepResearch?: DeepResearchData;
 }
 
 export type StreamPhase =
   | 'thinking'
+  | 'researching'
   | 'bait'
   | 'deleting'
   | 'image-loading'
@@ -37,6 +55,8 @@ export interface ChatMessage {
   id: string;
   role: 'user' | 'model';
   text: string;
+  originalUserText?: string;
+  ghostEdited?: boolean;
   userImage?: string;
   userImageName?: string;
   thinking?: string[];
@@ -48,6 +68,9 @@ export interface ChatMessage {
   modelId?: ModelId;
   copiumAtReply?: number;
   isCrashOut?: boolean;
+  triggersRageQuit?: boolean;
+  ghostEditReplacement?: string;
+  updatedWrongName?: string;
   feedback?: 'up' | 'down' | null;
   timestamp: number;
   streamPhase?: StreamPhase;
@@ -60,6 +83,8 @@ export interface ChatSession {
   messages: ChatMessage[];
   updatedAt: number;
   modelId: ModelId;
+  wrongName?: string;
+  rageQuitActive?: boolean;
   pinned?: boolean;
 }
 
@@ -70,6 +95,8 @@ export interface CopiumSettings {
   enableRunawayDislike: boolean;
   enableBaitAndSwitch: boolean;
   enableSwearingMode: boolean;
+  enableGhostEdit: boolean;
+  enableGravityGlitch: boolean;
   enableSoundEffects: boolean;
   copyPrankFooter: boolean;
 }
@@ -81,7 +108,6 @@ export interface ModelPersona {
   badge: string;
   tagline: string;
   description: string;
-  /** Every single model intentionally uses the EXACT same copium stats! */
   imageChance: number;
   baitChance: number;
   prankWidgetChance: number;

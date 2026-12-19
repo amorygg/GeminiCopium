@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import { Composer } from './components/Composer';
 import { CopiumLabModal } from './components/CopiumLabModal';
 import { MessageList } from './components/MessageList';
@@ -7,7 +7,11 @@ import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { UpgradeModal } from './components/UpgradeModal';
 import { WelcomeScreen } from './components/WelcomeScreen';
-import { generateCopiumReply, getRecentMemeIds } from './engine/chaosEngine';
+import {
+  generateCopiumReply,
+  getRecentMemeIds,
+  pickWrongName,
+} from './engine/chaosEngine';
 import { MODEL_PERSONAS, normalizeModelId } from './engine/personas';
 import { INITIAL_SEED_CHATS } from './engine/seedChats';
 import { playGlitchPop, playMemeBoom } from './engine/soundEffects';
@@ -29,6 +33,8 @@ const DEFAULT_SETTINGS: CopiumSettings = {
   enableRunawayDislike: true,
   enableBaitAndSwitch: true,
   enableSwearingMode: true,
+  enableGhostEdit: true,
+  enableGravityGlitch: true,
   enableSoundEffects: false,
   copyPrankFooter: true,
 };
@@ -42,6 +48,7 @@ function loadSavedChats(): ChatSession[] {
         return parsed.map((s) => ({
           ...s,
           modelId: normalizeModelId(s.modelId),
+          wrongName: s.wrongName ?? pickWrongName(),
           messages: s.messages.map((m) => ({
             ...m,
             modelId: m.modelId ? normalizeModelId(m.modelId) : undefined,
@@ -52,7 +59,7 @@ function loadSavedChats(): ChatSession[] {
   } catch {
     // fallback to seed chats
   }
-  return INITIAL_SEED_CHATS;
+  return INITIAL_SEED_CHATS.map((s) => ({ ...s, wrongName: pickWrongName() }));
 }
 
 function loadSavedSettings(): CopiumSettings {
@@ -83,6 +90,7 @@ export const App: React.FC = () => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [realityBannerDismissed, setRealityBannerDismissed] = useState(false);
   const [zoomedImage, setZoomedImage] = useState<{ src: string; alt: string } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -96,9 +104,18 @@ export const App: React.FC = () => {
     [sessions, activeSessionId]
   );
 
+  const gravityGlitchActive =
+    settings.enableGravityGlitch && settings.copiumLevel >= 95;
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', settings.theme);
   }, [settings.theme]);
+
+  useEffect(() => {
+    if (settings.copiumLevel < 95) {
+      setRealityBannerDismissed(false);
+    }
+  }, [settings.copiumLevel]);
 
   useEffect(() => {
     try {
@@ -131,12 +148,12 @@ export const App: React.FC = () => {
         behavior: 'smooth',
       });
     }
-  }, [activeSession?.messages.length, isGenerating]);
+  }, [activeSession?.messages.length, isGenerating, activeSession?.rageQuitActive]);
 
   const showToast = (msg: string) => {
     setToast(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(null), 3400);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 3600);
   };
 
   const updateSettings = (patch: Partial<CopiumSettings>) => {
@@ -172,6 +189,7 @@ export const App: React.FC = () => {
 
   const streamModelResponse = async (
     sessionId: string,
+    userMsgId: string,
     modelMsgId: string,
     replyData: Omit<ChatMessage, 'id' | 'timestamp'>
   ) => {
@@ -199,6 +217,29 @@ export const App: React.FC = () => {
       await sleep(replyData.thinking ? 620 : 300);
       if (checkAborted()) return;
 
+      // Ghost-Edit Gaslighting: silently rewrite the user's own bubble mid-thought!
+      if (replyData.ghostEditReplacement) {
+        playGlitchPop(settings.enableSoundEffects);
+        patchMessage(sessionId, userMsgId, (u) => ({
+          ...u,
+          originalUserText: u.originalUserText ?? u.text,
+          text: replyData.ghostEditReplacement!,
+          ghostEdited: true,
+        }));
+        showToast('Wait... did you always type that? 👀');
+        await sleep(320);
+      }
+
+      // Phase 1.5: Deep Research animated fake source scan!
+      if (replyData.prankWidget?.type === 'deep-research') {
+        patchMessage(sessionId, modelMsgId, (m) => ({
+          ...m,
+          streamPhase: 'researching',
+        }));
+        await sleep(1750);
+        if (checkAborted()) return;
+      }
+
       // Phase 2: Optional Bait-and-Switch!
       if (replyData.baitText) {
         const bait = replyData.baitText;
@@ -214,10 +255,10 @@ export const App: React.FC = () => {
             ...m,
             visibleText: bait.slice(0, i),
           }));
-          await sleep(16);
+          await sleep(15);
         }
 
-        await sleep(520);
+        await sleep(500);
         if (checkAborted()) return;
 
         playGlitchPop(settings.enableSoundEffects);
@@ -226,20 +267,21 @@ export const App: React.FC = () => {
           streamPhase: 'deleting',
         }));
 
-        for (let i = bait.length; i >= 0; i -= 14) {
+        for (let i = bait.length; i >= 0; i -= 16) {
           if (checkAborted()) return;
           patchMessage(sessionId, modelMsgId, (m) => ({
             ...m,
             visibleText: bait.slice(0, i),
           }));
-          await sleep(11);
+          await sleep(10);
         }
-        await sleep(160);
+        await sleep(150);
       }
 
-      // Phase 3: Adaptive brisk streaming for long unhinged copium essays!
+      // Phase 3: Adaptive brisk streaming for long essays & mega crash-outs
       const fullText = replyData.text;
-      const chunkSize = fullText.length > 500 ? 14 : fullText.length > 240 ? 9 : 5;
+      const chunkSize =
+        fullText.length > 900 ? 22 : fullText.length > 500 ? 15 : fullText.length > 240 ? 9 : 5;
       patchMessage(sessionId, modelMsgId, (m) => ({
         ...m,
         streamPhase: 'typing',
@@ -266,7 +308,7 @@ export const App: React.FC = () => {
           ...m,
           streamPhase: 'image-loading',
         }));
-        await sleep(replyData.fakeImageLoadingMs ?? 1050);
+        await sleep(replyData.fakeImageLoadingMs ?? 1000);
         if (checkAborted()) return;
         playMemeBoom(settings.enableSoundEffects);
       }
@@ -276,6 +318,25 @@ export const App: React.FC = () => {
         streamPhase: 'done',
         visibleText: undefined,
       }));
+
+      // Update session wrongName or Rage Quit state if triggered!
+      if (replyData.updatedWrongName || replyData.triggersRageQuit) {
+        setSessions((prev) =>
+          prev.map((s) =>
+            s.id === sessionId
+              ? {
+                  ...s,
+                  wrongName: replyData.updatedWrongName ?? s.wrongName,
+                  rageQuitActive: replyData.triggersRageQuit ? true : s.rageQuitActive,
+                }
+              : s
+          )
+        );
+        if (replyData.triggersRageQuit) {
+          playGlitchPop(settings.enableSoundEffects);
+          showToast('Gemini Copium rage-quit the chat! Click Beg to bring it back.');
+        }
+      }
     } finally {
       setIsGenerating(false);
     }
@@ -285,10 +346,11 @@ export const App: React.FC = () => {
     prompt: string,
     attachedImage?: { dataUrl: string; name: string }
   ) => {
-    if (isGenerating) return;
+    if (isGenerating || activeSession?.rageQuitActive) return;
 
+    const userMsgId = `u-${Date.now()}`;
     const userMsg: ChatMessage = {
-      id: `u-${Date.now()}`,
+      id: userMsgId,
       role: 'user',
       text: prompt,
       userImage: attachedImage?.dataUrl,
@@ -299,13 +361,16 @@ export const App: React.FC = () => {
 
     let targetSessionId = activeSessionId;
     let existingMessages: ChatMessage[] = activeSession?.messages ?? [];
+    let sessionWrongName = activeSession?.wrongName ?? pickWrongName();
 
     if (!targetSessionId) {
       targetSessionId = `chat-${Date.now()}`;
+      sessionWrongName = pickWrongName();
       const newSession: ChatSession = {
         id: targetSessionId,
         title: makeChatTitle(prompt),
         modelId,
+        wrongName: sessionWrongName,
         updatedAt: Date.now(),
         messages: [userMsg],
       };
@@ -318,6 +383,7 @@ export const App: React.FC = () => {
           s.id === targetSessionId
             ? {
                 ...s,
+                wrongName: s.wrongName ?? sessionWrongName,
                 updatedAt: Date.now(),
                 messages: [...s.messages, userMsg],
               }
@@ -344,6 +410,7 @@ export const App: React.FC = () => {
       toolMode,
       recentMemeIds: getRecentMemeIds(existingMessages),
       turnCount: existingMessages.filter((m) => m.role === 'user').length,
+      wrongName: sessionWrongName,
     });
 
     const modelMsgId = `m-${Date.now()}`;
@@ -367,7 +434,7 @@ export const App: React.FC = () => {
       )
     );
 
-    await streamModelResponse(targetSessionId, modelMsgId, replyData);
+    await streamModelResponse(targetSessionId, userMsgId, modelMsgId, replyData);
   };
 
   const handleRegenerate = async (modelMsgId: string) => {
@@ -389,13 +456,14 @@ export const App: React.FC = () => {
     showToast('Regenerating with +7% extra copium...');
 
     const replyData = await generateCopiumReply({
-      prompt: prevUserMsg.text,
+      prompt: prevUserMsg.originalUserText ?? prevUserMsg.text,
       userImage: prevUserMsg.userImage,
       modelId,
       settings: boostedSettings,
       toolMode,
       recentMemeIds: getRecentMemeIds(activeSession.messages),
       turnCount: activeSession.messages.filter((m) => m.role === 'user').length,
+      wrongName: activeSession.wrongName ?? pickWrongName(),
     });
 
     patchMessage(activeSession.id, modelMsgId, () => ({
@@ -406,7 +474,15 @@ export const App: React.FC = () => {
       visibleText: '',
     }));
 
-    await streamModelResponse(activeSession.id, modelMsgId, replyData);
+    await streamModelResponse(activeSession.id, prevUserMsg.id, modelMsgId, replyData);
+  };
+
+  const handleBegToReturn = () => {
+    if (!activeSessionId) return;
+    setSessions((prev) =>
+      prev.map((s) => (s.id === activeSessionId ? { ...s, rageQuitActive: false } : s))
+    );
+    showToast('Fine, I’m back. Watch your tone next time.');
   };
 
   const handleFeedback = (msgId: string, fb: 'up' | 'down') => {
@@ -447,7 +523,7 @@ export const App: React.FC = () => {
   };
 
   const handleResetChats = () => {
-    setSessions(INITIAL_SEED_CHATS);
+    setSessions(INITIAL_SEED_CHATS.map((s) => ({ ...s, wrongName: pickWrongName() })));
     setActiveSessionId(null);
     updateSettings({ copiumLevel: 65 });
     setSettingsOpen(false);
@@ -469,11 +545,31 @@ export const App: React.FC = () => {
         onDeleteSession={handleDeleteSession}
         onOpenSettings={() => setSettingsOpen(true)}
         onShowHelp={() =>
-          showToast('Help Tip #1: All 6 models are identical. Ask for code to get memes instead.')
+          showToast(
+            'Tip: Yell in ALL CAPS for Mega Crash-Out + Fake Trace, or try Deep Research!'
+          )
         }
       />
 
       <main className="gemini-main">
+        {gravityGlitchActive && !realityBannerDismissed && (
+          <div className="reality-expired-banner">
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <AlertTriangle size={15} />
+              <strong>3 AM GRAVITY GLITCH:</strong> Your free trial of Reality has expired (100% Copium Overdose).
+            </span>
+            <button
+              className="reality-banner-btn"
+              onClick={() => {
+                setRealityBannerDismissed(true);
+                showToast('Renewed Reality trial for 0 seconds.');
+              }}
+            >
+              Ignore Physics
+            </button>
+          </div>
+        )}
+
         <TopBar
           modelId={modelId}
           theme={settings.theme}
@@ -509,6 +605,7 @@ export const App: React.FC = () => {
         <Composer
           disabled={false}
           isGenerating={isGenerating}
+          rageQuitActive={Boolean(activeSession?.rageQuitActive)}
           modelId={modelId}
           toolMode={toolMode}
           onSelectModel={handleSelectModel}
@@ -517,6 +614,7 @@ export const App: React.FC = () => {
           onStop={() => {
             abortGenerationRef.current = true;
           }}
+          onBegToReturn={handleBegToReturn}
           onToast={showToast}
         />
       </main>
@@ -536,7 +634,7 @@ export const App: React.FC = () => {
           setModelId('copium-ultra');
           updateSettings({ copiumLevel: 100 });
           setUpgradeOpen(false);
-          showToast('Activated Copium Ultra Max! (Literally nothing changed under the hood.)');
+          showToast('Activated Copium Ultra Max + 100% Gravity Glitch!');
         }}
       />
 

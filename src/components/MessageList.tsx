@@ -97,8 +97,10 @@ export const MessageList: React.FC<MessageListProps> = ({
     onToast('Downloaded certified copium image!');
   };
 
+  const gravityActive = settings.enableGravityGlitch && settings.copiumLevel >= 95;
+
   return (
-    <div className="message-thread">
+    <div className={`message-thread ${gravityActive ? 'gravity-glitch-thread' : ''}`}>
       {messages.map((msg, idx) => {
         if (msg.role === 'user') {
           return (
@@ -110,7 +112,28 @@ export const MessageList: React.FC<MessageListProps> = ({
                   className="user-uploaded-thumb"
                 />
               )}
-              <div className="user-bubble">{msg.text}</div>
+              <div
+                className={`user-bubble ${msg.ghostEdited ? 'ghost-edited-bubble' : ''}`}
+                title={
+                  msg.ghostEdited && msg.originalUserText
+                    ? `You originally typed: "${msg.originalUserText}"`
+                    : undefined
+                }
+              >
+                {msg.text}
+              </div>
+              {msg.ghostEdited && (
+                <span
+                  className="ghost-edit-tag"
+                  title={
+                    msg.originalUserText
+                      ? `Original prompt: "${msg.originalUserText}"`
+                      : undefined
+                  }
+                >
+                  ✨ Edited by Gemini Copium (hover to see original)
+                </span>
+              )}
             </div>
           );
         }
@@ -236,14 +259,26 @@ export const MessageList: React.FC<MessageListProps> = ({
                 </div>
               )}
 
-              {/* Interactive Prank Widget */}
-              {msg.prankWidget && phase === 'done' && (
-                <PrankWidgetCard
-                  widget={msg.prankWidget}
-                  onInhaleCopium={onInhaleCopium}
-                  onToast={onToast}
-                />
-              )}
+              {/* Deep Research animated card appears during researching & done */}
+              {msg.prankWidget?.type === 'deep-research' &&
+                (phase === 'researching' || phase === 'typing' || phase === 'done') && (
+                  <PrankWidgetCard
+                    widget={msg.prankWidget}
+                    onInhaleCopium={onInhaleCopium}
+                    onToast={onToast}
+                  />
+                )}
+
+              {/* Interactive Prank Widget (non-deep-research) */}
+              {msg.prankWidget &&
+                msg.prankWidget.type !== 'deep-research' &&
+                phase === 'done' && (
+                  <PrankWidgetCard
+                    widget={msg.prankWidget}
+                    onInhaleCopium={onInhaleCopium}
+                    onToast={onToast}
+                  />
+                )}
 
               {/* Action Bar */}
               {phase === 'done' && (
