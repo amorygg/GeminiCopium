@@ -28,6 +28,7 @@ interface ComposerProps {
   onSend: (text: string, image?: { dataUrl: string; name: string }) => void;
   onStop: () => void;
   onBegToReturn: () => void;
+  onOpenLive: () => void;
   onToast: (msg: string) => void;
 }
 
@@ -68,6 +69,7 @@ export const Composer: React.FC<ComposerProps> = ({
   onSend,
   onStop,
   onBegToReturn,
+  onOpenLive,
   onToast,
 }) => {
   const [text, setText] = useState('');
@@ -370,11 +372,9 @@ export const Composer: React.FC<ComposerProps> = ({
             <button
               className="icon-btn composer-mic-btn"
               style={{ width: 34, height: 34 }}
-              title="Use microphone"
-              aria-label="Microphone"
-              onClick={() =>
-                onToast('Microphone ignored — I cannot hear you over the sound of my GPU fan.')
-              }
+              title="Start Gemini Live voice call"
+              aria-label="Gemini Live voice call"
+              onClick={onOpenLive}
             >
               <Mic size={18} />
             </button>

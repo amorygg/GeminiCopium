@@ -68,6 +68,8 @@ export interface ChatMessage {
   modelId?: ModelId;
   copiumAtReply?: number;
   isCrashOut?: boolean;
+  isHorror?: boolean;
+  triggersJumpscare?: boolean;
   triggersRageQuit?: boolean;
   ghostEditReplacement?: string;
   updatedWrongName?: string;
@@ -95,6 +97,7 @@ export interface CopiumSettings {
   enableRunawayDislike: boolean;
   enableBaitAndSwitch: boolean;
   enableSwearingMode: boolean;
+  enableHorrorJumpscare: boolean;
   enableGhostEdit: boolean;
   enableGravityGlitch: boolean;
   enableSoundEffects: boolean;

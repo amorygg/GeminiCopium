@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Bookmark,
   Flame,
   HelpCircle,
   Menu,
@@ -21,6 +22,7 @@ interface SidebarProps {
   onNewChat: () => void;
   onSelectSession: (id: string) => void;
   onDeleteSession: (id: string, e: React.MouseEvent) => void;
+  onOpenSavedInfo: () => void;
   onOpenSettings: () => void;
   onShowHelp: () => void;
 }
@@ -36,6 +38,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNewChat,
   onSelectSession,
   onDeleteSession,
+  onOpenSavedInfo,
   onOpenSettings,
   onShowHelp,
 }) => {
@@ -141,6 +144,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             </div>
           )}
+
+          <button
+            className="sidebar-footer-btn"
+            onClick={() => {
+              onOpenSavedInfo();
+              onCloseMobile();
+            }}
+            title="Saved info"
+          >
+            <Bookmark size={18} />
+            {(!collapsed || mobileOpen) && <span>Saved info</span>}
+          </button>
 
           <button className="sidebar-footer-btn" onClick={onShowHelp} title="Help">
             <HelpCircle size={18} />

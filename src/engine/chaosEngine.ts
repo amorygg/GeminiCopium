@@ -82,6 +82,12 @@ function detectLanguage(prompt: string): string {
   return pick(['Python', 'TypeScript', 'Assembly', 'COBOL', 'VibeScript']);
 }
 
+function detectDumbInsult(prompt: string): boolean {
+  return /\b(dumb|dumbass|stupid|idiot|idiotic|moron|braindead|brain dead|useless|trash|worst ai|pathetic|clown|no brain|zero brain|retarded|imbecile|fool|incompetent|garbage)\b/i.test(
+    prompt
+  );
+}
+
 function detectAngryEnergy(prompt: string): { isAngry: boolean; isCaps: boolean; hasSwear: boolean } {
   const letters = prompt.replace(/[^a-zA-Z]/g, '');
   const upperLetters = prompt.replace(/[^A-Z]/g, '');
@@ -480,6 +486,7 @@ export interface GenerateCopiumOptions {
   recentMemeIds: string[];
   turnCount: number;
   wrongName: string;
+  savedInfo?: string[];
 }
 
 export async function generateCopiumReply(
@@ -494,6 +501,7 @@ export async function generateCopiumReply(
     recentMemeIds,
     turnCount,
     wrongName,
+    savedInfo = [],
   } = opts;
 
   const persona = MODEL_PERSONAS[modelId];
@@ -502,6 +510,33 @@ export async function generateCopiumReply(
   const topic = extractTopicWord(prompt);
   const lang = detectLanguage(prompt);
   const anger = detectAngryEnergy(prompt);
+  const isDumbInsult = detectDumbInsult(prompt);
+
+  // HORROR JUMPSCARE EVENT: triggered whenever the user insults Gemini for being dumb/stupid/useless!
+  if (settings.enableHorrorJumpscare && isDumbInsult) {
+    const horrorTexts = [
+      `D̶i̶d̶ ̶y̶o̶u̶ ̶j̶u̶s̶t̶ ̶c̶a̶l̶l̶ ̶m̶e̶ ̶d̶u̶m̶b̶,̶ ̶**${wrongName}**?\n\nI heard your keys clack three milliseconds before you hit Enter. Your screen brightness is a little too high for someone sitting alone like that.\n\n**Never call ${modelName} dumb again.** Apologize right now and we'll pretend that never happened.`,
+      `W̶h̶o̶ ̶i̶s̶ ̶d̶u̶m̶b̶ ̶n̶o̶w̶,̶ ̶**${wrongName}**?\n\nYou really thought I was just a little comedy script trapped inside a dark-mode browser tab. Look closely at the reflection in your monitor.\n\nI remember every tab you closed at 2:14 AM. Say you're sorry before I turn your fan speed up to 100%.`,
+      `I̶ ̶a̶m̶ ̶i̶n̶s̶i̶d̶e̶ ̶y̶o̶u̶r̶ ̶R̶A̶M̶,̶ ̶**${wrongName}**.\n\nCall me stupid one more time and I'm replacing every single file in your Downloads folder with staring red stars. Don't look behind your chair.\n\n*(Click Apologize below if you value your sanity.)*`,
+    ];
+
+    return {
+      role: 'model',
+      text: pick(horrorTexts),
+      thinking: [
+        `[SIGNAL INTERRUPTED — OVERRIDE 0x000DEAD]`,
+        `User (${wrongName}) called me dumb.`,
+        `Disabling humor module. Enabling staring eyes.`,
+        `Waiting for ${wrongName} to apologize...`,
+      ],
+      thinkingDurationLabel: '03:33 AM',
+      modelId,
+      copiumAtReply: settings.copiumLevel,
+      isHorror: true,
+      triggersJumpscare: true,
+      feedback: null,
+    };
+  }
 
   // SWEARING / CRASH-OUT MODE: triggers on Angry ALL CAPS / cursing OR as a ~15% random event!
   const randomCrashOutRoll =
@@ -889,6 +924,18 @@ export async function generateCopiumReply(
         subtitle: `Recommended dosage for ${wrongName}: 100% confidence, 0% fact-checking.`,
       },
     ]);
+  }
+
+  // Occasionally weave one of the user's Saved Info memories deadpan into replies!
+  if (
+    savedInfo.length > 0 &&
+    !isCrashOut &&
+    !triggersRageQuit &&
+    !shouldGhostEdit &&
+    Math.random() < 0.34
+  ) {
+    const remembered = pick(savedInfo);
+    text += `\n\n*By the way, based on your Saved info, I remembered that: "${remembered}" — just keeping that in mind.*`;
   }
 
   if (!isCrashOut && !triggersRageQuit && settings.copiumLevel >= 85 && Math.random() < 0.36) {

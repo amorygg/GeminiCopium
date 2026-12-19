@@ -83,6 +83,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   onZoomImage,
 }) => {
   const [expandedThinking, setExpandedThinking] = useState<Record<string, boolean>>({});
+  const [apologizedMap, setApologizedMap] = useState<Record<string, boolean>>({});
 
   const toggleThinking = (id: string) => {
     setExpandedThinking((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -153,14 +154,16 @@ export const MessageList: React.FC<MessageListProps> = ({
         return (
           <div
             key={msg.id}
-            className={`model-message-row ${msg.isCrashOut ? 'crashout-row' : ''}`}
+            className={`model-message-row ${msg.isCrashOut ? 'crashout-row' : ''} ${
+              msg.isHorror ? 'horror-row' : ''
+            }`}
           >
             <div className="model-avatar-col">
               <GeminiSparkle
                 size={27}
                 spinning={isStreaming}
                 overdose={isOverdose}
-                angry={Boolean(msg.isCrashOut)}
+                angry={Boolean(msg.isCrashOut || msg.isHorror)}
                 idSuffix={msg.id}
               />
             </div>
@@ -180,13 +183,18 @@ export const MessageList: React.FC<MessageListProps> = ({
                     )}
                     <span>
                       {phase === 'thinking'
-                        ? msg.isCrashOut
-                          ? 'Losing patience...'
-                          : 'Thinking (inhaling copium)...'
+                        ? msg.isHorror
+                          ? 'Staring at you...'
+                          : msg.isCrashOut
+                            ? 'Losing patience...'
+                            : 'Thinking (inhaling copium)...'
                         : `Show thinking · ${msg.thinkingDurationLabel ?? '0.02s'}`}
                     </span>
                     {msg.isCrashOut && (
                       <span className="crashout-badge">CRASH-OUT</span>
+                    )}
+                    {msg.isHorror && (
+                      <span className="horror-badge">👁️ SIGNAL OVERRIDE</span>
                     )}
                   </button>
 
@@ -279,6 +287,28 @@ export const MessageList: React.FC<MessageListProps> = ({
                     onToast={onToast}
                   />
                 )}
+
+              {/* Horror Apology Button */}
+              {msg.isHorror && phase === 'done' && (
+                <div className="horror-apology-wrap">
+                  {apologizedMap[msg.id] ? (
+                    <div className="prank-result-badge">
+                      Good. Never call me dumb again. Anyway what&apos;s up bestie ✨
+                    </div>
+                  ) : (
+                    <button
+                      className="prank-action-btn"
+                      style={{ background: '#b91c1c' }}
+                      onClick={() => {
+                        setApologizedMap((prev) => ({ ...prev, [msg.id]: true }));
+                        onToast('Apology accepted. Eyes closing... for now.');
+                      }}
+                    >
+                      Apologize to Gemini 🙏
+                    </button>
+                  )}
+                </div>
+              )}
 
               {/* Action Bar */}
               {phase === 'done' && (

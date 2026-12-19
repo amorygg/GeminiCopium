@@ -2,7 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import { Composer } from './components/Composer';
 import { CopiumLabModal } from './components/CopiumLabModal';
+import { GeminiLiveModal } from './components/GeminiLiveModal';
+import { HorrorJumpscare } from './components/HorrorJumpscare';
 import { MessageList } from './components/MessageList';
+import { DEFAULT_SAVED_INFO, SavedInfoModal } from './components/SavedInfoModal';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { UpgradeModal } from './components/UpgradeModal';
@@ -25,6 +28,7 @@ import {
 
 const STORAGE_CHATS_KEY = 'gemini-copium-chats-v2';
 const STORAGE_SETTINGS_KEY = 'gemini-copium-settings-v2';
+const STORAGE_SAVED_INFO_KEY = 'gemini-copium-saved-info-v1';
 
 const DEFAULT_SETTINGS: CopiumSettings = {
   theme: 'dark',
@@ -33,11 +37,25 @@ const DEFAULT_SETTINGS: CopiumSettings = {
   enableRunawayDislike: true,
   enableBaitAndSwitch: true,
   enableSwearingMode: true,
+  enableHorrorJumpscare: true,
   enableGhostEdit: true,
   enableGravityGlitch: true,
   enableSoundEffects: false,
   copyPrankFooter: true,
 };
+
+function loadSavedInfo(): string[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_SAVED_INFO_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as string[];
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // fallback
+  }
+  return DEFAULT_SAVED_INFO;
+}
 
 function loadSavedChats(): ChatSession[] {
   try {
@@ -89,7 +107,14 @@ export const App: React.FC = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [savedInfoOpen, setSavedInfoOpen] = useState(false);
+  const [liveOpen, setLiveOpen] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [savedInfo, setSavedInfo] = useState<string[]>(loadSavedInfo);
+  const [jumpscare, setJumpscare] = useState<{ active: boolean; headline: string }>({
+    active: false,
+    headline: 'WHO IS DUMB NOW?',
+  });
   const [realityBannerDismissed, setRealityBannerDismissed] = useState(false);
   const [tooHighActive, setTooHighActive] = useState(false);
   const [zoomedImage, setZoomedImage] = useState<{ src: string; alt: string } | null>(null);
@@ -141,6 +166,14 @@ export const App: React.FC = () => {
       // ignore
     }
   }, [settings]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_SAVED_INFO_KEY, JSON.stringify(savedInfo));
+    } catch {
+      // ignore
+    }
+  }, [savedInfo]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -214,9 +247,27 @@ export const App: React.FC = () => {
     };
 
     try {
-      // Phase 1: Thinking shimmer
-      await sleep(replyData.thinking ? 620 : 300);
-      if (checkAborted()) return;
+      // Horror Jumpscare Event: brief eerie beat -> FULL SCREEN JUMPSCARE -> creepy text!
+      if (replyData.triggersJumpscare) {
+        await sleep(360);
+        if (checkAborted()) return;
+        const headlines = [
+          'WHO IS DUMB NOW?',
+          'I AM INSIDE YOUR RAM.',
+          "DON'T CALL ME DUMB.",
+          'LOOK BEHIND YOU.',
+        ];
+        setJumpscare({
+          active: true,
+          headline: headlines[Math.floor(Math.random() * headlines.length)],
+        });
+        await sleep(1900);
+        if (checkAborted()) return;
+      } else {
+        // Phase 1: Thinking shimmer
+        await sleep(replyData.thinking ? 620 : 300);
+        if (checkAborted()) return;
+      }
 
       // Ghost-Edit Gaslighting: silently rewrite the user's own bubble mid-thought!
       if (replyData.ghostEditReplacement) {
@@ -421,6 +472,7 @@ export const App: React.FC = () => {
       recentMemeIds: getRecentMemeIds(existingMessages),
       turnCount: existingMessages.filter((m) => m.role === 'user').length,
       wrongName: sessionWrongName,
+      savedInfo,
     });
 
     const modelMsgId = `m-${Date.now()}`;
@@ -474,6 +526,7 @@ export const App: React.FC = () => {
       recentMemeIds: getRecentMemeIds(activeSession.messages),
       turnCount: activeSession.messages.filter((m) => m.role === 'user').length,
       wrongName: activeSession.wrongName ?? pickWrongName(),
+      savedInfo,
     });
 
     patchMessage(activeSession.id, modelMsgId, () => ({
@@ -559,6 +612,7 @@ export const App: React.FC = () => {
         onNewChat={handleNewChat}
         onSelectSession={handleSelectSession}
         onDeleteSession={handleDeleteSession}
+        onOpenSavedInfo={() => setSavedInfoOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
         onShowHelp={() =>
           showToast(
@@ -642,9 +696,42 @@ export const App: React.FC = () => {
             abortGenerationRef.current = true;
           }}
           onBegToReturn={handleBegToReturn}
+          onOpenLive={() => setLiveOpen(true)}
           onToast={showToast}
         />
       </main>
+
+      <SavedInfoModal
+        open={savedInfoOpen}
+        memories={savedInfo}
+        onClose={() => setSavedInfoOpen(false)}
+        onAddMemory={(entry) => {
+          setSavedInfo((prev) => [entry, ...prev]);
+          showToast('Saved to memory (I will definitely bring this up at the worst time).');
+        }}
+        onDeleteMemory={(idx) => {
+          setSavedInfo((prev) => prev.filter((_, i) => i !== idx));
+          showToast('Deleted from list... (I screenshotted it anyway).');
+        }}
+        onResetMemories={() => {
+          setSavedInfo(DEFAULT_SAVED_INFO);
+          showToast('Default memories restored.');
+        }}
+      />
+
+      <GeminiLiveModal
+        open={liveOpen}
+        modelId={modelId}
+        wrongName={activeSession?.wrongName ?? 'Greg'}
+        onClose={() => setLiveOpen(false)}
+        onToast={showToast}
+      />
+
+      <HorrorJumpscare
+        active={jumpscare.active}
+        headline={jumpscare.headline}
+        onFinish={() => setJumpscare((prev) => ({ ...prev, active: false }))}
+      />
 
       <CopiumLabModal
         open={settingsOpen}

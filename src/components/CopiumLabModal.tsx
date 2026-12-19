@@ -95,6 +95,22 @@ export const CopiumLabModal: React.FC<CopiumLabModalProps> = ({
 
           <div className="setting-row">
             <div className="setting-info">
+              <h4>Horror Jumpscare Mode</h4>
+              <p>Triggers a full-screen cursed horror jumpscare if you call Gemini dumb.</p>
+            </div>
+            <button
+              className={`toggle-switch ${settings.enableHorrorJumpscare ? 'on' : ''}`}
+              onClick={() =>
+                onUpdateSettings({ enableHorrorJumpscare: !settings.enableHorrorJumpscare })
+              }
+              aria-label="Toggle horror jumpscare"
+            >
+              <div className="toggle-knob" />
+            </button>
+          </div>
+
+          <div className="setting-row">
+            <div className="setting-info">
               <h4>Ghost-Edit Gaslighting</h4>
               <p>Randomly rewrites your own prompt bubble into something embarrassing.</p>
             </div>

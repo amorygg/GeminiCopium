@@ -3,7 +3,9 @@ let audioCtx: AudioContext | null = null;
 function getCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
-    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const Ctor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (Ctor) audioCtx = new Ctor();
   }
   if (audioCtx && audioCtx.state === 'suspended') {
@@ -55,4 +57,61 @@ export function playGlitchPop(enabled: boolean): void {
   gain.connect(ctx.destination);
   osc.start(now);
   osc.stop(now + 0.19);
+}
+
+/** Dramatic horror jumpscare stinger (sub-bass slam + dissonant shriek + static burst) */
+export function playHorrorStinger(): void {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 1. Sub-bass slam
+  const sub = ctx.createOscillator();
+  const subGain = ctx.createGain();
+  sub.type = 'sawtooth';
+  sub.frequency.setValueAtTime(92, now);
+  sub.frequency.exponentialRampToValueAtTime(26, now + 1.1);
+  subGain.gain.setValueAtTime(0.35, now);
+  subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+  sub.connect(subGain);
+  subGain.connect(ctx.destination);
+  sub.start(now);
+  sub.stop(now + 1.3);
+
+  // 2. Dissonant metallic screech chord
+  const freqs = [622, 659, 932, 1318];
+  freqs.forEach((freq) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.78, now + 1.15);
+    g.gain.setValueAtTime(0.08, now);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 1.2);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 1.25);
+  });
+
+  // 3. Short filtered noise burst (VHS static slam)
+  const bufferSize = Math.floor(ctx.sampleRate * 0.65);
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+  }
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(1400, now);
+  const nGain = ctx.createGain();
+  nGain.gain.setValueAtTime(0.28, now);
+  nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+  noise.connect(filter);
+  filter.connect(nGain);
+  nGain.connect(ctx.destination);
+  noise.start(now);
 }
