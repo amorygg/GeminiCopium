@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import {
   Check,
   Copy,
-  Download,
   RefreshCw,
+  Share2,
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react';
 import { getCopyPrankToast, getDislikeRoast } from '../engine/chaosEngine';
 import { exportExchangeAsMemeCard } from '../engine/memeCanvas';
-import { playGlitchPop } from '../engine/soundEffects';
+import { playGlitchPop, unlockAudio } from '../engine/soundEffects';
 import { ChatMessage, CopiumSettings } from '../types/chat';
 
 interface MessageActionsProps {
@@ -62,24 +62,51 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   };
 
   const handleDislikeClick = () => {
+    unlockAudio();
     setDodgeOffset({ x: 0, y: 0 });
     onFeedback(message.id, 'down');
     playGlitchPop(settings.enableSoundEffects);
     onToast(getDislikeRoast());
   };
 
-  const handleExportCard = async () => {
+  const handleShareOrSaveCard = async () => {
     if (exporting) return;
     setExporting(true);
     try {
       const dataUrl = await exportExchangeAsMemeCard(previousUserPrompt, message);
-      if (dataUrl) {
-        const a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = `gemini-copium-meme-${Date.now()}.png`;
-        a.click();
-        onToast('Saved Gemini Copium Meme Card PNG!');
+      if (!dataUrl) return;
+
+      // Try native iOS / Android Share Sheet first (straight to WhatsApp / IG Stories!)
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          const res = await fetch(dataUrl);
+          const blob = await res.blob();
+          const file = new File([blob], `gemini-copium-${Date.now()}.png`, {
+            type: 'image/png',
+          });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'Gemini Copium',
+              text: 'Look what Gemini Copium just told me 💀 https://geminicopium.vercel.app',
+              files: [file],
+            });
+            onToast('Shared Gemini Copium Meme Card!');
+            return;
+          }
+        } catch (err) {
+          // If user cancelled the share sheet, don't force download
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            return;
+          }
+        }
       }
+
+      // Desktop fallback: download PNG directly
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `gemini-copium-meme-${Date.now()}.png`;
+      a.click();
+      onToast('Saved Gemini Copium Meme Card PNG!');
     } finally {
       setExporting(false);
     }
@@ -116,7 +143,10 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         className="action-icon-btn"
         title="Make it even worse (Regenerate)"
         aria-label="Regenerate response"
-        onClick={() => onRegenerate(message.id)}
+        onClick={() => {
+          unlockAudio();
+          onRegenerate(message.id);
+        }}
       >
         <RefreshCw size={15} />
       </button>
@@ -132,12 +162,12 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
       <button
         className="action-pill-export"
-        onClick={handleExportCard}
+        onClick={handleShareOrSaveCard}
         disabled={exporting}
-        title="Export this exchange as a shareable Gemini meme PNG"
+        title="Share to WhatsApp / Save as Meme Card PNG"
       >
-        <Download size={13} />
-        <span>{exporting ? 'Saving...' : 'Save Meme Card'}</span>
+        <Share2 size={13} />
+        <span>{exporting ? 'Preparing...' : 'Share Meme Card'}</span>
       </button>
     </div>
   );

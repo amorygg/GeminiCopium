@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { MODEL_LIST, MODEL_PERSONAS } from '../engine/personas';
+import { unlockAudio } from '../engine/soundEffects';
 import { ModelId, ToolMode } from '../types/chat';
 
 interface ComposerProps {
@@ -111,6 +112,7 @@ export const Composer: React.FC<ComposerProps> = ({
     if (disabled || isGenerating || rageQuitActive) return;
     const trimmed = text.trim();
     if (!trimmed && !attachedImage) return;
+    unlockAudio();
     onSend(trimmed || 'What is in this image?', attachedImage ?? undefined);
     setText('');
     setAttachedImage(null);

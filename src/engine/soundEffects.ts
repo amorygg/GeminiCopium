@@ -14,6 +14,27 @@ function getCtx(): AudioContext | null {
   return audioCtx;
 }
 
+/**
+ * Call synchronously inside click/tap/submit handlers so iOS Safari unlocks
+ * Web Audio before async delays (like the Horror Jumpscare stinger).
+ */
+export function unlockAudio(): void {
+  const ctx = getCtx();
+  if (!ctx) return;
+  try {
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    const silent = ctx.createBuffer(1, 1, 22050);
+    const src = ctx.createBufferSource();
+    src.buffer = silent;
+    src.connect(ctx.destination);
+    src.start(0);
+  } catch {
+    // ignore
+  }
+}
+
 /** Synthesized subtle vine-boom bass hit when a random meme drops */
 export function playMemeBoom(enabled: boolean): void {
   if (!enabled) return;

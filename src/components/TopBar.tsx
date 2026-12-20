@@ -13,6 +13,7 @@ interface TopBarProps {
   onOpenMobileSidebar: () => void;
   onOpenUpgrade: () => void;
   onOpenSettings: () => void;
+  onSecretLogoCrash: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -24,11 +25,28 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenMobileSidebar,
   onOpenUpgrade,
   onOpenSettings,
+  onSecretLogoCrash,
 }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const logoClicksRef = useRef<{ count: number; lastTs: number }>({ count: 0, lastTs: 0 });
   const wrapRef = useRef<HTMLDivElement>(null);
   const currentModel = MODEL_PERSONAS[modelId];
   const isOverdose = copiumLevel >= 80;
+
+  const handleLogoTap = () => {
+    const now = Date.now();
+    if (now - logoClicksRef.current.lastTs > 1800) {
+      logoClicksRef.current = { count: 1, lastTs: now };
+    } else {
+      logoClicksRef.current.count += 1;
+      logoClicksRef.current.lastTs = now;
+    }
+    if (logoClicksRef.current.count >= 5) {
+      logoClicksRef.current = { count: 0, lastTs: 0 };
+      setDropdownOpen(false);
+      onSecretLogoCrash();
+    }
+  };
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -53,7 +71,10 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         <button
           className="model-selector-trigger"
-          onClick={() => setDropdownOpen((o) => !o)}
+          onClick={() => {
+            handleLogoTap();
+            setDropdownOpen((o) => !o);
+          }}
           aria-expanded={dropdownOpen}
         >
           <span className="gemini-wordmark-row">

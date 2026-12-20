@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
+import { BSODModal } from './components/BSODModal';
 import { Composer } from './components/Composer';
 import { CopiumLabModal } from './components/CopiumLabModal';
 import { GeminiLiveModal } from './components/GeminiLiveModal';
@@ -18,7 +19,7 @@ import {
 } from './engine/chaosEngine';
 import { MODEL_PERSONAS, normalizeModelId } from './engine/personas';
 import { INITIAL_SEED_CHATS } from './engine/seedChats';
-import { playGlitchPop, playMemeBoom } from './engine/soundEffects';
+import { playGlitchPop, playMemeBoom, unlockAudio } from './engine/soundEffects';
 import {
   ChatMessage,
   ChatSession,
@@ -111,6 +112,7 @@ export const App: React.FC = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [savedInfoOpen, setSavedInfoOpen] = useState(false);
   const [liveOpen, setLiveOpen] = useState(false);
+  const [bsodOpen, setBsodOpen] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [savedInfo, setSavedInfo] = useState<string[]>(loadSavedInfo);
   const [jumpscare, setJumpscare] = useState<{ active: boolean; headline: string }>({
@@ -401,6 +403,7 @@ export const App: React.FC = () => {
     attachedImage?: { dataUrl: string; name: string }
   ) => {
     if (isGenerating || activeSession?.rageQuitActive) return;
+    unlockAudio();
 
     const userMsgId = `u-${Date.now()}`;
     const userMsg: ChatMessage = {
@@ -473,6 +476,9 @@ export const App: React.FC = () => {
       toolMode,
       recentMemeIds: getRecentMemeIds(existingMessages),
       recentTemplateIds: getRecentTemplateIds(existingMessages),
+      previousUserPrompts: existingMessages
+        .filter((m) => m.role === 'user')
+        .map((m) => m.originalUserText ?? m.text),
       turnCount: existingMessages.filter((m) => m.role === 'user').length,
       wrongName: sessionWrongName,
       savedInfo,
@@ -528,6 +534,9 @@ export const App: React.FC = () => {
       toolMode,
       recentMemeIds: getRecentMemeIds(activeSession.messages),
       recentTemplateIds: getRecentTemplateIds(activeSession.messages),
+      previousUserPrompts: activeSession.messages
+        .filter((m) => m.role === 'user')
+        .map((m) => m.originalUserText ?? m.text),
       turnCount: activeSession.messages.filter((m) => m.role === 'user').length,
       wrongName: activeSession.wrongName ?? pickWrongName(),
       savedInfo,
@@ -666,6 +675,11 @@ export const App: React.FC = () => {
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           onOpenUpgrade={() => setUpgradeOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
+          onSecretLogoCrash={() => {
+            unlockAudio();
+            playGlitchPop(true);
+            setBsodOpen(true);
+          }}
         />
 
         <div className="chat-scroll-container" ref={scrollRef}>
@@ -735,6 +749,14 @@ export const App: React.FC = () => {
         active={jumpscare.active}
         headline={jumpscare.headline}
         onFinish={() => setJumpscare((prev) => ({ ...prev, active: false }))}
+      />
+
+      <BSODModal
+        open={bsodOpen}
+        onReboot={() => {
+          setBsodOpen(false);
+          showToast('Braincell rebooted! Please stop clicking the logo.');
+        }}
       />
 
       <CopiumLabModal

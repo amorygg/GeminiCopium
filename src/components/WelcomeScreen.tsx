@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Code2, Flame, Image as ImageIcon, Sparkles } from 'lucide-react';
+import { Code2, Flame, Layers, Skull } from 'lucide-react';
 
 interface WelcomeScreenProps {
   copiumLevel: number;
@@ -12,23 +12,23 @@ const SUGGESTIONS = [
     icon: Code2,
   },
   {
-    text: 'Am I cooked for my deadline tomorrow?',
+    text: 'Why are all 6 Copium models the same?',
+    icon: Layers,
+  },
+  {
+    text: 'Should I study tonight or scroll TikTok?',
     icon: Flame,
   },
   {
-    text: 'Generate a peaceful photorealistic sunset',
-    icon: ImageIcon,
-  },
-  {
-    text: 'Explain quantum physics like it is 3 AM',
-    icon: Sparkles,
+    text: 'You are so dumb (dare me)',
+    icon: Skull,
   },
 ];
 
 const SUBTITLES = [
   'How can I confidently mislead you today?',
   'Ask for code, get pure unfiltered chaos.',
-  'Running on 0.1 braincells and infinite vibes.',
+  'Running on 0.14 braincells and infinite vibes.',
 ];
 
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({

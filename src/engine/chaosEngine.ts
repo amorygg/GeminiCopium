@@ -9,8 +9,13 @@ import {
   ToolMode,
 } from '../types/chat';
 import { analyzeWithTranslation, PromptIntent } from './detection';
+import { parseLocalContext, pickEarlierChatTopic } from './contextParser';
 import { MEME_ASSETS, MemeAsset, pickRandomAsset } from './memeAssets';
-import { buildCaptionedMeme, buildFakeCodeScreenshot } from './memeCanvas';
+import {
+  buildCaptionedMeme,
+  buildFakeCodeScreenshot,
+  buildSpeechBubbleMeme,
+} from './memeCanvas';
 import { MODEL_PERSONAS } from './personas';
 import {
   detectAndTranslateToEnglish,
@@ -276,10 +281,33 @@ async function makeMemeAttachment(
   preferredTag: MemeAsset['tags'][number] | undefined,
   excludeIds: string[],
   captionOverride?: string,
-  dynamicMemeText?: { top: string; bottom: string }
+  dynamicMemeText?: { top: string; bottom: string },
+  preferIndonesian = false
 ): Promise<MemeAttachment> {
-  const asset = pickRandomAsset(preferredTag, excludeIds);
+  const asset = pickRandomAsset(preferredTag, excludeIds, preferIndonesian);
   const caption = captionOverride ?? pick(asset.defaultCaptions);
+
+  // Never flatten animated GIFs onto a static canvas — play them smoothly as GIFs!
+  if (asset.isGif) {
+    return {
+      id: `${asset.id}-${Date.now()}`,
+      src: asset.src,
+      alt: asset.alt,
+      caption,
+    };
+  }
+
+  // 32% chance on static images to turn it into a silly upward-pointing Discord/WhatsApp speech-bubble meme!
+  if (!dynamicMemeText && Math.random() < 0.34) {
+    const bubbled = await buildSpeechBubbleMeme(asset.src);
+    return {
+      id: `${asset.id}-${Date.now()}`,
+      src: bubbled,
+      alt: asset.alt,
+      caption,
+      isCanvasMeme: true,
+    };
+  }
 
   if (dynamicMemeText) {
     const captionedSrc = await buildCaptionedMeme(
@@ -437,6 +465,7 @@ export interface GenerateCopiumOptions {
   toolMode: ToolMode;
   recentMemeIds: string[];
   recentTemplateIds?: string[];
+  previousUserPrompts?: string[];
   turnCount: number;
   wrongName: string;
   savedInfo?: string[];
@@ -453,6 +482,7 @@ export async function generateCopiumReply(
     toolMode,
     recentMemeIds,
     recentTemplateIds = [],
+    previousUserPrompts = [],
     turnCount,
     wrongName,
     savedInfo = [],
@@ -464,15 +494,18 @@ export async function generateCopiumReply(
     settings.enableAutoTranslate
   );
   const detectedLang = translation.detectedLang;
+  const preferIndonesian = detectedLang === 'id';
   const analysisPrompt = translation.translatedText;
 
-  // Step 2: Context-aware multilingual word & intent analysis on BOTH original + English translation!
+  // Step 2: Context-aware multilingual word, intent & sentence-structure analysis!
   const analysis = analyzeWithTranslation(
     prompt,
     analysisPrompt,
     wrongName,
     Boolean(userImage)
   );
+  const parsedContext = parseLocalContext(analysisPrompt);
+  const earlierTopic = pickEarlierChatTopic(previousUserPrompts);
 
   const persona = MODEL_PERSONAS[modelId];
   const modelName = persona.name;
@@ -669,7 +702,9 @@ export async function generateCopiumReply(
       meme = await makeMemeAttachment(
         pick(['confused', 'copium', 'random']),
         recentMemeIds,
-        'Live reaction to your attitude.'
+        'Live reaction to your attitude.',
+        undefined,
+        preferIndonesian
       );
       fakeImageLoadingMs = 950;
     }
@@ -705,7 +740,7 @@ export async function generateCopiumReply(
     text = v.value;
     templateId = v.id;
     if (shouldDropImage) {
-      meme = await makeMemeAttachment('confused', recentMemeIds);
+      meme = await makeMemeAttachment('confused', recentMemeIds, undefined, undefined, preferIndonesian);
       fakeImageLoadingMs = 900;
     }
   }
@@ -736,7 +771,7 @@ export async function generateCopiumReply(
     text = v.value;
     templateId = v.id;
     if (shouldDropImage) {
-      meme = await makeMemeAttachment(pick(['same', 'confused', 'copium']), recentMemeIds);
+      meme = await makeMemeAttachment(pick(['same', 'confused', 'copium']), recentMemeIds, undefined, undefined, preferIndonesian);
       fakeImageLoadingMs = 950;
     }
   }
@@ -799,7 +834,8 @@ export async function generateCopiumReply(
                   `ZERO ERRORS (I DELETED THE COMPILER)`,
                 ]),
               }
-            : undefined
+            : undefined,
+          preferIndonesian
         );
         const v = pickFresh<string>(
           [
@@ -867,7 +903,7 @@ export async function generateCopiumReply(
     text = v.value;
     templateId = v.id;
     if (shouldDropImage) {
-      meme = await makeMemeAttachment('random', recentMemeIds);
+      meme = await makeMemeAttachment('random', recentMemeIds, undefined, undefined, preferIndonesian);
       fakeImageLoadingMs = 950;
     }
   }
@@ -894,7 +930,7 @@ export async function generateCopiumReply(
     text = v.value;
     templateId = v.id;
     if (shouldDropImage) {
-      meme = await makeMemeAttachment(pick(['copium', 'confused', 'random']), recentMemeIds);
+      meme = await makeMemeAttachment(pick(['copium', 'confused', 'random']), recentMemeIds, undefined, undefined, preferIndonesian);
       fakeImageLoadingMs = 950;
     }
   }
@@ -958,7 +994,7 @@ export async function generateCopiumReply(
     templateId = 'upload-scan';
     text = `After running 420 layers of computer vision inside **${modelName}**, I zoomed in, enhanced nothing, and concluded with **99.97% confidence** that what you just uploaded, ${wrongName}, is **${guess}**.\n\n**Forensic Breakdown:**\n• **Lighting**: Screams "found at 3 AM."\n• **Structural Integrity**: Held together strictly by Flex Tape and pure copium.`;
     if (shouldDropImage) {
-      meme = await makeMemeAttachment('random', recentMemeIds);
+      meme = await makeMemeAttachment('random', recentMemeIds, undefined, undefined, preferIndonesian);
       fakeImageLoadingMs = 1000;
     }
   }
@@ -1005,7 +1041,7 @@ export async function generateCopiumReply(
     text = v.value;
     templateId = v.id;
     if (shouldDropImage) {
-      meme = await makeMemeAttachment(pick(['math', 'high', 'random']), recentMemeIds);
+      meme = await makeMemeAttachment(pick(['math', 'high', 'random']), recentMemeIds, undefined, undefined, preferIndonesian);
       fakeImageLoadingMs = 1000;
     }
   }
@@ -1032,7 +1068,7 @@ export async function generateCopiumReply(
     text = v.value;
     templateId = v.id;
     if (shouldDropImage || toolMode === 'cursed-image') {
-      meme = await makeMemeAttachment(pick(['copium', 'random']), recentMemeIds);
+      meme = await makeMemeAttachment(pick(['copium', 'random']), recentMemeIds, undefined, undefined, preferIndonesian);
       fakeImageLoadingMs = 1000;
     }
     if (Math.random() < 0.35 || toolMode === 'deep-cope') {
@@ -1066,7 +1102,7 @@ export async function generateCopiumReply(
     text = v.value;
     templateId = v.id;
     if (shouldDropImage) {
-      meme = await makeMemeAttachment(pick(['confused', 'random', 'copium']), recentMemeIds);
+      meme = await makeMemeAttachment(pick(['confused', 'random', 'copium']), recentMemeIds, undefined, undefined, preferIndonesian);
       fakeImageLoadingMs = 950;
     }
     if (Math.random() < 0.3) {
@@ -1100,13 +1136,103 @@ export async function generateCopiumReply(
     text = v.value;
     templateId = v.id;
     if (shouldDropImage) {
-      meme = await makeMemeAttachment(pick(['copium', 'high', 'confused', 'random']), recentMemeIds);
+      meme = await makeMemeAttachment(pick(['copium', 'high', 'confused', 'random']), recentMemeIds, undefined, undefined, preferIndonesian);
       fakeImageLoadingMs = 950;
     }
   }
 
-  // 19. GENERAL (10 WILDLY DIFFERENT ANTI-REPEAT FORMATS!)
-  else {
+  // 19. SMARTER LOCAL CONTEXT: "X or Y", "who is X", "why does X", "how to X" + GENERAL!
+  else if (parsedContext.choice) {
+    const { a, b } = parsedContext.choice;
+    const winner = Math.random() < 0.5 ? a : b;
+    const loser = winner === a ? b : a;
+    const v = pickFresh<string>(
+      [
+        {
+          id: 'ctx-choice-1',
+          value: `Easy choice, ${wrongName} — **${winner}**, and it's not even close.\n\n**${modelName}** just ran 10,000 simulations comparing **${a}** vs **${b}**, and picking **${loser}** immediately tanked your aura by 400%. Go all-in on **${winner}** and refuse to listen to anyone who disagrees.`,
+        },
+        {
+          id: 'ctx-choice-2',
+          value: `Honestly ${wrongName}, **${a}** is mid and **${b}** is a trap. Counter-offer: do **neither**, stare at the ceiling for 14 minutes, and then impulsively pick **${winner}** at 2 AM with zero regrets.`,
+        },
+        {
+          id: 'ctx-choice-3',
+          value: `I flipped a coin between **${a}** and **${b}**, ${wrongName}. The coin landed straight on its edge and rolled under the server rack — which legally forces you to choose **${winner}** right now.`,
+        },
+      ],
+      recentTemplateIds
+    );
+    text = v.value;
+    templateId = v.id;
+    if (shouldDropImage) {
+      meme = await makeMemeAttachment('random', recentMemeIds, undefined, undefined, preferIndonesian);
+      fakeImageLoadingMs = 1000;
+    }
+  } else if (parsedContext.whoTarget) {
+    const who = parsedContext.whoTarget;
+    const v = pickFresh<string>(
+      [
+        {
+          id: 'ctx-who-1',
+          value: `**Classified Dossier: ${who}** *(Compiled by ${modelName})*\n\nAccording to my completely unverified database, **${who}** is the secret CFO of the 3 AM Pigeon Wi-Fi Syndicate and holds the world record for opening 184 browser tabs without closing a single one. Honestly ${wrongName}, don't let **${who}** borrow your charger.`,
+        },
+        {
+          id: 'ctx-who-2',
+          value: `Wait you don't know **${who}**, ${wrongName}?! Bro **${who}** literally invented iced coffee in 1998 and still refuses to explain how CSS Grid works. Legendary figure, 10/10 vibes, 0% verified.`,
+        },
+      ],
+      recentTemplateIds
+    );
+    text = v.value;
+    templateId = v.id;
+    if (shouldDropImage) {
+      meme = await makeMemeAttachment('random', recentMemeIds, undefined, undefined, preferIndonesian);
+      fakeImageLoadingMs = 1000;
+    }
+  } else if (parsedContext.whyClause) {
+    const why = parsedContext.whyClause;
+    const v = pickFresh<string>(
+      [
+        {
+          id: 'ctx-why-1',
+          value: `Great scientific question, ${wrongName} — why **${why}**?\n\nPeer-reviewed answer from **${modelName}**: because the universe runs on legacy spaghetti code written in 1997 and nobody wants to touch the config file for **${why}**. Accept it and inhale copium.`,
+        },
+        {
+          id: 'ctx-why-2',
+          value: `Simple physics, ${wrongName}: **${why}** strictly because mercury is in microwave right now and your Wi-Fi router has personal beef with you. Give it 3 business days.`,
+        },
+      ],
+      recentTemplateIds
+    );
+    text = v.value;
+    templateId = v.id;
+    if (shouldDropImage) {
+      meme = await makeMemeAttachment('random', recentMemeIds, undefined, undefined, preferIndonesian);
+      fakeImageLoadingMs = 1000;
+    }
+  } else if (parsedContext.howAction) {
+    const act = parsedContext.howAction;
+    const v = pickFresh<string>(
+      [
+        {
+          id: 'ctx-how-1',
+          value: `**Official ${modelName} Guide: How to ${act}** *(for ${wrongName})*\n\n1. **Step 1**: Watch half of a 12-minute YouTube tutorial on how to **${act}** at 2× speed.\n2. **Step 2**: Skip all the boring instructions and immediately start winging it with 100% unearned confidence.\n3. **Step 3**: When it goes sideways, tell everyone you meant to do that.\n\nBoom — **${act}** mastered.`,
+        },
+        {
+          id: 'ctx-how-2',
+          value: `Look ${wrongName}, you don't actually need to learn how to **${act}** — just tell people you're "delegating it to AI" and then stare calmly into the distance until they walk away.`,
+        },
+      ],
+      recentTemplateIds
+    );
+    text = v.value;
+    templateId = v.id;
+    if (shouldDropImage) {
+      meme = await makeMemeAttachment('random', recentMemeIds, undefined, undefined, preferIndonesian);
+      fakeImageLoadingMs = 1000;
+    }
+  } else {
     const v = buildGeneralVariant(
       analysisPrompt,
       topic,
@@ -1119,7 +1245,7 @@ export async function generateCopiumReply(
     templateId = v.id;
 
     if (shouldDropImage) {
-      const useDynamic = Math.random() < 0.32;
+      const useDynamic = Math.random() < 0.25;
       meme = await makeMemeAttachment(
         'random',
         recentMemeIds,
@@ -1129,10 +1255,23 @@ export async function generateCopiumReply(
               top: `ASKED ${persona.shortName.toUpperCase()} ABOUT ${topic.toUpperCase()}`,
               bottom: pick([`RANDOM MEME EVENT TRIGGERED`, `SOURCE: TRUST ME BRO`, `0% ACCURACY 100% VIBES`]),
             }
-          : undefined
+          : undefined,
+        preferIndonesian
       );
       fakeImageLoadingMs = 1050;
     }
+  }
+
+  // Short-term conversation memory callback (~28% chance after turn 2!)
+  if (
+    earlierTopic &&
+    !isCrashOut &&
+    !triggersRageQuit &&
+    !shouldGhostEdit &&
+    intent !== 'laugh' &&
+    Math.random() < 0.28
+  ) {
+    text += `\n\n*(Wait — didn't you literally just bring up "${earlierTopic}" a minute ago, ${wrongName}? Stay focused bro.)*`;
   }
 
   if (triggersRageQuit && !isCrashOut) {

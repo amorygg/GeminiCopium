@@ -116,6 +116,72 @@ export async function buildCaptionedMeme(
 }
 
 /**
+ * Turns any silly reaction image into the iconic modern Discord/WhatsApp
+ * upward-pointing white speech-bubble meme (as if the meme character literally
+ * said the user's message above it!).
+ */
+export async function buildSpeechBubbleMeme(baseSrc: string): Promise<string> {
+  // Don't flatten animated GIFs onto a static canvas
+  if (baseSrc.toLowerCase().endsWith('.gif')) return baseSrc;
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const targetW = 640;
+        const aspect = img.naturalHeight / Math.max(1, img.naturalWidth);
+        const targetH = Math.max(380, Math.min(760, Math.round(targetW * aspect)));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(baseSrc);
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+
+        // Classic viral translucent/white Discord speech-bubble cutout at the top edge
+        ctx.save();
+        ctx.fillStyle = '#131314';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(targetW, 0);
+        ctx.lineTo(targetW, 38);
+        // Curved speech-bubble top edge with a pointy tail poking down toward the meme character
+        ctx.quadraticCurveTo(targetW * 0.72, 18, targetW * 0.56, 30);
+        ctx.lineTo(targetW * 0.48, 86);
+        ctx.lineTo(targetW * 0.41, 28);
+        ctx.quadraticCurveTo(targetW * 0.2, 18, 0, 38);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp white outline along the speech bubble border so it pops on dark mode!
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 38);
+        ctx.quadraticCurveTo(targetW * 0.2, 18, targetW * 0.41, 28);
+        ctx.lineTo(targetW * 0.48, 86);
+        ctx.lineTo(targetW * 0.56, 30);
+        ctx.quadraticCurveTo(targetW * 0.72, 18, targetW, 38);
+        ctx.stroke();
+        ctx.restore();
+
+        resolve(canvas.toDataURL('image/png'));
+      } catch {
+        resolve(baseSrc);
+      }
+    };
+    img.onerror = () => resolve(baseSrc);
+    img.src = baseSrc;
+  });
+}
+
+/**
  * Generates a cursed fake "IDE / Code Screenshot" PNG when the user asks for code!
  */
 export function buildFakeCodeScreenshot(
