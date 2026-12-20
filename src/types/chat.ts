@@ -67,6 +67,8 @@ export interface ChatMessage {
   prankWidget?: PrankWidget;
   modelId?: ModelId;
   copiumAtReply?: number;
+  templateId?: string;
+  detectedLang?: string;
   isCrashOut?: boolean;
   isHorror?: boolean;
   triggersJumpscare?: boolean;
@@ -98,6 +100,7 @@ export interface CopiumSettings {
   enableBaitAndSwitch: boolean;
   enableSwearingMode: boolean;
   enableHorrorJumpscare: boolean;
+  enableAutoTranslate: boolean;
   enableGhostEdit: boolean;
   enableGravityGlitch: boolean;
   enableSoundEffects: boolean;

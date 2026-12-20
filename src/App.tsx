@@ -13,6 +13,7 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import {
   generateCopiumReply,
   getRecentMemeIds,
+  getRecentTemplateIds,
   pickWrongName,
 } from './engine/chaosEngine';
 import { MODEL_PERSONAS, normalizeModelId } from './engine/personas';
@@ -38,6 +39,7 @@ const DEFAULT_SETTINGS: CopiumSettings = {
   enableBaitAndSwitch: true,
   enableSwearingMode: true,
   enableHorrorJumpscare: true,
+  enableAutoTranslate: true,
   enableGhostEdit: true,
   enableGravityGlitch: true,
   enableSoundEffects: false,
@@ -470,6 +472,7 @@ export const App: React.FC = () => {
       settings: effectiveSettings,
       toolMode,
       recentMemeIds: getRecentMemeIds(existingMessages),
+      recentTemplateIds: getRecentTemplateIds(existingMessages),
       turnCount: existingMessages.filter((m) => m.role === 'user').length,
       wrongName: sessionWrongName,
       savedInfo,
@@ -524,6 +527,7 @@ export const App: React.FC = () => {
       settings: boostedSettings,
       toolMode,
       recentMemeIds: getRecentMemeIds(activeSession.messages),
+      recentTemplateIds: getRecentTemplateIds(activeSession.messages),
       turnCount: activeSession.messages.filter((m) => m.role === 'user').length,
       wrongName: activeSession.wrongName ?? pickWrongName(),
       savedInfo,

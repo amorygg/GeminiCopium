@@ -65,6 +65,22 @@ export const CopiumLabModal: React.FC<CopiumLabModalProps> = ({
         <div>
           <div className="setting-row">
             <div className="setting-info">
+              <h4>Auto-Translate (Any Language)</h4>
+              <p>Detects any language (Indonesian, Spanish, Japanese, etc.) and replies in it.</p>
+            </div>
+            <button
+              className={`toggle-switch ${settings.enableAutoTranslate ? 'on' : ''}`}
+              onClick={() =>
+                onUpdateSettings({ enableAutoTranslate: !settings.enableAutoTranslate })
+              }
+              aria-label="Toggle auto translate"
+            >
+              <div className="toggle-knob" />
+            </button>
+          </div>
+
+          <div className="setting-row">
+            <div className="setting-info">
               <h4>Auto-Escalate Copium</h4>
               <p>Gradually increases model delusion with every message you send.</p>
             </div>
